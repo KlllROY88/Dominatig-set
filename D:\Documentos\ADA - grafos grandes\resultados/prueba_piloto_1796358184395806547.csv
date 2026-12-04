@@ -1,0 +1,5 @@
+experimento,categoria,id_grafo,algoritmo,n,m,p,densidad,k,tiempo,tiempo_interrupcion,memoria_inicial,memoria_pico,resultado,estado,error
+Piloto,Pequeños,piloto_001,Fuerza Bruta,10,21,0.5,0.4666666666666667,4,3.0507002520607784e-05,,21.37109375,21.43359375,True,Completado,
+Piloto,Pequeños,piloto_001,Backtracking,10,21,0.5,0.4666666666666667,4,1.049999991664663e-05,,21.37109375,21.37109375,True,Completado,
+Piloto,Pequeños,piloto_001,Tabulacion,10,21,0.5,0.4666666666666667,4,3.0938001145841554e-05,,21.3671875,21.37109375,True,Completado,
+Piloto,Pequeños,piloto_001,Memorización,10,21,0.5,0.4666666666666667,4,1.4869001461192966e-05,,21.34765625,21.3515625,True,Completado,

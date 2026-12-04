@@ -1,0 +1,2467 @@
+\documentclass{article}
+
+% ==================================================
+% 1. CONFIGURACIÓN GENERAL DEL DOCUMENTO
+% ==================================================
+
+\usepackage[a4paper, margin=2cm]{geometry}
+
+% Desactivar la numeración automática de secciones
+\setcounter{secnumdepth}{3}
+
+% Evitar desbordamientos de texto
+\setlength{\emergencystretch}{3em}
+
+
+% ==================================================
+% 2. MATEMÁTICAS, CODIFICACIÓN Y TIPOGRAFÍA
+% ==================================================
+
+\usepackage{amsmath}
+\usepackage{iftex}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\graphicspath{{pruebas/}}
+% Configuración según el motor de compilación
+\ifPDFTeX
+
+% pdfLaTeX
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{textcomp}
+\usepackage{lmodern}
+\usepackage{amssymb}
+
+\else
+
+% LuaLaTeX y XeLaTeX
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+\setmathfont{Latin Modern Math}
+
+\fi
+
+% Mejoras tipográficas
+\IfFileExists{upquote.sty}{
+	\usepackage{upquote}
+}{}
+
+\IfFileExists{microtype.sty}{
+	\usepackage{microtype}
+	\UseMicrotypeSet[protrusion]{basicmath}
+}{}
+
+
+% ==================================================
+% 3. CONFIGURACIÓN DE PÁRRAFOS Y LISTAS
+% ==================================================
+
+\IfFileExists{parskip.sty}{
+	\usepackage{parskip}
+}{
+	\setlength{\parindent}{0pt}
+	\setlength{\parskip}{6pt plus 2pt minus 1pt}
+}
+
+% Compatibilidad con listas generadas por Pandoc
+\providecommand{\tightlist}{
+	\setlength{\itemsep}{0pt}
+	\setlength{\parskip}{0pt}
+}
+
+
+% ==================================================
+% 4. FIGURAS, COLORES Y DIAGRAMAS
+% ==================================================
+
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tikz}
+
+\usetikzlibrary{
+	arrows.meta,
+	positioning
+}
+
+
+% ==================================================
+% 5. ALGORITMOS Y PSEUDOCÓDIGO
+% ==================================================
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% Traducción de las instrucciones al español
+\floatname{algorithm}{Algoritmo}
+
+\algrenewcommand\algorithmicif{\textbf{Si}}
+\algrenewcommand\algorithmicthen{\textbf{entonces}}
+\algrenewcommand\algorithmicfor{\textbf{Para}}
+\algrenewcommand\algorithmicforall{\textbf{Para cada}}
+\algrenewcommand\algorithmicdo{\textbf{hacer}}
+\algrenewcommand\algorithmicend{\textbf{Fin}}
+\algrenewcommand\algorithmicreturn{\textbf{Retornar}}
+
+
+% ==================================================
+% 6. HIPERVÍNCULOS Y REFERENCIAS
+% ==================================================
+
+\PassOptionsToPackage{hyphens}{url}
+
+\IfFileExists{xurl.sty}{
+	\usepackage{xurl}
+}{}
+
+\usepackage[unicode]{hyperref}
+\usepackage{bookmark}
+
+\urlstyle{same}
+
+\hypersetup{
+	pdftitle={Proyecto Final: Análisis y Diseño de Algoritmos},
+	hidelinks,
+	pdfcreator={LaTeX}
+}
+
+
+% ==================================================
+% 7. INFORMACIÓN DEL DOCUMENTO
+% ==================================================
+
+\title{
+	\protect\phantomsection
+	\label{_mfm0alqaogl9}{}%
+	Proyecto Final: Análisis y Diseño de Algoritmos
+}
+
+\author{}
+\date{}
+
+\begin{document}
+	\maketitle
+	
+	\section{Formalización del problema: Dominating
+		Set}\label{formalizaciuxf3n-del-problema-dominating-set}
+	
+	Dado un grafo no dirigido \(G\  = \ (V,\ E)\ \)y un entero no negativo
+	\(k\), el objetivo es determinar si existe un subconjunto de
+	vértices\(\ S \subseteq V\) , de tamaño a lo sumo \(k\), tal que todo
+	vértice que no pertenezca a \(S\ \)sea adyacente a por lo menos un
+	vértice de dicho conjunto.
+	\[
+	\exists S \subseteq V : \left( |S| \leq k \;\land\; (\forall v \in V \setminus S)(\exists u \in S)(\{u, v\} \in E) \right)
+	\]
+	
+	
+	\subsection{Datos de entrada}\label{datos-de-entrada}
+	
+	\begin{itemize}
+		\item $G = (V, E)$\textbf{:} Grafo simple y no dirigido.
+		\item $V$: Conjunto finito de vértices del grafo. % Nota: decía S en el original
+		\item $E$: Conjunto de aristas del grafo, donde cada arista $\{u, v\} \in E$ une dos vértices de $V$.
+		\item \textbf{$n = |V|$}: Número total de vértices en el grafo ($n \ge 1$).
+		\item \textbf{$k \in \mathbb{Z}_{\geq 0}$}: Entero no negativo que representa la cardinalidad máxima permitida para el conjunto dominante $S$.
+	\end{itemize}
+	
+	\subsection{Restricciones}\label{restricciones}
+	Para que un conjunto candidato $S$ sea una solución válida 
+	del problema, debe cumplir las siguientes condiciones:
+	
+	\begin{enumerate}
+		\item \textbf{Pertenencia:} Todos los elementos de $S$ 
+		deben ser vértices del grafo, es decir, $S\subseteq V$.
+		
+		\item \textbf{Restricción de tamaño:} El número de vértices 
+		seleccionados no debe superar el valor de $k$, es decir, 
+		$|S|\leq k$.
+		
+		\item \textbf{Propiedad de dominación:} Cada vértice del 
+		grafo debe pertenecer al conjunto $S$ o ser adyacente 
+		a por lo menos uno de los vértices que pertenecen a $S$.
+	\end{enumerate}
+	
+	Esta última condición implica que los vértices pertenecientes 
+	a $S$ se consideran dominados por sí mismos. Por lo tanto, 
+	solo es necesario garantizar que cada vértice que se encuentra 
+	fuera de $S$ tenga al menos un vecino dentro de dicho conjunto.
+	Formalmente, la propiedad de dominación se expresa como:
+	\[
+	\forall v\in V\setminus S,\quad
+	\exists u\in S:\{u,v\}\in E.
+	\]
+	
+	
+	\subsection{Datos de salida}\label{datos-de-salida}
+	
+	El problema corresponde a un problema de decisión, por lo que su resultado sera un valor booleano, el cual sera \textbf{verdadero} si existe un conjunto dominante con $|S|\leq k$, en cuyo caso se retorna ademas un conjunto $S$ valido de tamaño a lo sumo $k$. O caso contrario retornara \textbf{falso} si no existe dicho conjunto $S$.
+	
+	\section{Representación computacional del problema}
+	
+	\subsection{Representación del grafo}
+	
+	Para la implementación de las diferentes estrategias de solución 
+	se utilizará una lista de adyacencia, representada mediante un 
+	diccionario de conjuntos en Python. Cada clave del diccionario 
+	corresponde a un vértice del grafo y su valor representa el 
+	conjunto de vértices adyacentes.
+	esta implementacion presenta una complejidad espacial de $O(n+m)$, donde $n$ corresponde 
+	al número de vértices y $m$ al número de aristas.
+	Dado que se trabaja con grafos no dirigidos, la relación de 
+	adyacencia será simétrica. Los vértices aislados se representarán 
+	mediante conjuntos vacíos. Esta representación será común para 
+	las cuatro estrategias, con el fin de mantener una estructura 
+	uniforme de entrada y facilitar las pruebas de correctitud y 
+	la comparación experimental.
+	
+	
+	\subsection{Vecindad cerrada de un vértice}
+	
+	Sea $G=(V,E)$ un grafo no dirigido. Se define la vecindad 
+	abierta de un vértice $v\in V$ como el conjunto de todos 
+	los vértices adyacentes a este:
+	\[
+	N(v)=\{u\in V:\{u,v\}\in E\}.
+	\]
+	
+	Por otro lado, la vecindad cerrada de un vértice corresponde 
+	al conjunto de sus vecinos incluyendo al propio vértice:
+	\[
+	N[v]=N(v)\cup\{v\}.
+	\]
+	
+	Este concepto será utilizado para determinar qué vértices 
+	quedan dominados al seleccionar un vértice como parte de 
+	un conjunto candidato $S$. De esta manera, es posible 
+	identificar los vértices dominados mediante la unión de 
+	las vecindades cerradas de los vértices seleccionados.
+	
+	Por lo tanto, un subconjunto $S\subseteq V$ es un conjunto 
+	dominante si satisface la siguiente condición:
+	\[
+	\bigcup_{v\in S}N[v]=V.
+	\]
+	Para un grafo cualquiera con $E=\{\{1,2\},\{2,3\}\}$ se tiene.
+	\[
+	N(2)=\{1,3\} \text{(vecindad abierta)}
+	\qquad
+	N[2]=\{1,2,3\} \text{(vecindad cerrada)}
+	\]
+	
+	Utilizando la representación del grafo mediante un 
+	diccionario de conjuntos en Python, se implementa la 
+	siguiente función:
+	
+	\begin{verbatim}
+		def vecindad_cerrada(G, v):
+		return G[v] | {v}
+	\end{verbatim}
+	
+	La función realiza la unión entre el conjunto de vértices 
+	adyacentes a $v$ y el conjunto que contiene al propio 
+	vértice. Esta operación no modifica el grafo original.
+	
+	\subsubsection{Complejidad computacional}
+	
+	Sea $\ num(v)$ el número de vértices adyacentes a $v$. 
+	La función presenta una complejidad promedio temporal
+	y espacial de $O(\ num(v)+1)$, debido a la 
+	construcción de un nuevo conjunto.
+	
+	En el peor caso, cuando el vértice es adyacente a todos 
+	los demás vértices del grafo, ambas complejidades 
+	corresponden a $O(n)$.
+	
+	\subsection{Verificación de un conjunto dominante}
+	
+	Para determinar si un subconjunto de vértices $S\subseteq V$
+	es un conjunto dominante, se define el conjunto $D$ como
+	la unión de las vecindades cerradas de los vértices
+	pertenecientes a $S$:
+	\[
+	D=\bigcup_{v\in S}N[v].
+	\]
+	
+	El conjunto $S$ será dominante de $G$ si se cumple que:
+	\[
+	D=V.
+	\]
+	
+	Para realizar esta verificación se implementa la siguiente
+	función reutilizando la función de vecindad
+	cerrada definida anteriormente:
+	
+	\begin{verbatim}
+		def es_dominante(G, S):
+		dominados = set()
+		
+		for v in S:
+		dominados.update(vecindad_cerrada(G, v))
+		
+		return dominados == set(G.keys())
+	\end{verbatim}
+	
+	Esta función permitirá verificar si los conjuntos candidatos
+	generados durante la ejecución de los algoritmos cumplen
+	la condición de dominación.
+	
+	\subsubsection{Complejidad computacional}
+	
+	Sean $n=|V|$, $m=|E|$, $s=|S|$ y $\operatorname{num}(v)$
+	el número de vértices adyacentes a $v$.
+	
+	La complejidad temporal promedio de la función está dada por:
+	\[
+	T(n,S)=O\left(
+	n+\sum_{v\in S}(\operatorname{num}(v)+1)
+	\right).
+	\]
+	
+	Separando los términos de la sumatoria:
+	\[
+	T(n,S)=O\left(
+	n+s+\sum_{v\in S}\operatorname{num}(v)
+	\right).
+	\]
+	
+	Dado que $S\subseteq V$, se cumple que $s\leq n$.
+	Además, al tratarse de un grafo no dirigido:
+	\[
+	\sum_{v\in S}\operatorname{num}(v)
+	\leq
+	\sum_{v\in V}\operatorname{num}(v)=2m.
+	\]
+	
+	Por lo tanto:
+	\[
+	T(n,m)=O(n+n+2m)=O(n+m).
+	\]
+	
+	En cuanto a la complejidad espacial, los conjuntos
+	utilizados pueden almacenar como máximo los $n$ vértices
+	del grafo, por lo que se obtiene una complejidad de:
+	\[
+	O(n).
+	\]
+	
+	\subsection{Validación de una solución}
+	
+	Aunque la función definida anteriormente permite verificar
+	si un subconjunto de vértices es dominante, esta condición
+	no es suficiente para determinar si es una solución
+	válida del problema, ya que también se debe considerar
+	la restricción de tamaño $k$. Para que un conjunto candidato $S$ sea una solución válida,
+	debe satisfacer simultáneamente las siguientes condiciones:
+	
+	\begin{enumerate}[label=\textbf{\roman*.}]
+		\item Todos los elementos de $S$ deben pertenecer al 
+		conjunto de vértices del grafo, es decir, $S\subseteq V$.
+		
+		\item El número de vértices seleccionados no debe superar
+		el tamaño máximo permitido, es decir, $|S|\leq k$.
+		
+		\item Todos los vértices del grafo deben estar dominados
+		por $S$.
+	\end{enumerate}
+	
+	Formalmente, estas condiciones se expresan como:
+	\[
+	S\subseteq V
+	\land |S|\leq k
+	\land \bigcup_{v\in S}N[v]=V.
+	\]
+	Para realizar esta validación se implementa la siguiente
+	función:
+	
+	\begin{verbatim}
+		def validar_solucion(G, S, k):
+		
+		if not S.issubset(G.keys()):
+		return False
+		
+		if len(S) > k:
+		return False
+		
+		return es_dominante(G, S)
+	\end{verbatim}
+	
+	La función será utilizada durante las pruebas de correctitud
+	de las diferentes estrategias, con el propósito de garantizar
+	que los conjuntos dominantes retornados satisfagan todas
+	las restricciones del problema.
+	
+	\subsubsection{Complejidad computacional}
+	
+	Sean $n=|V|$, $m=|E|$ y $s=|S|$. Considerando las tres verificaciones realizadas por la
+	función, se obtiene una cota superior para la complejidad
+	temporal dada por:
+	\[
+	T(n,m,s)=O(n+s)+O(1)+O(n+m).
+	\]
+	
+	Para los conjuntos candidatos que satisfacen la condición
+	$S\subseteq V$, se cumple que $s\leq n$. Por lo tanto:
+	\[
+	T(n,m)=O(n+n+1+n+m).
+	\]
+	
+	Simplificando, se obtiene:
+	\[
+	T(n,m)=O(n+m).
+	\]
+	
+	En cuanto a la complejidad espacial, se deben
+	considerar las estructuras utilizadas durante la
+	verificación de pertenencia y la comprobación de
+	dominación. Por lo tanto, se obtiene una complejidad
+	espacial de:
+	\[
+	O(n).
+	\]
+	
+	\section{Estrategia de Fuerza Bruta}
+	
+	\subsection{Pseudocódigo}
+	
+	\begin{algorithm}[H]
+		\caption{Conjunto dominante mediante fuerza bruta}
+		\label{alg:fuerza_bruta}
+		\begin{algorithmic}[1]
+			
+			\Function{DominanteFuerzaBruta}{$G,k$}
+			
+			\State $V \gets$ conjunto de vértices de $G$
+			\State $n \gets |V|$
+			
+			\If{$k \geq n$}
+			\State \Return $(\text{Verdadero},V)$
+			\EndIf
+			
+			\For{$i \gets 0$ hasta $\min(k,n)$}
+			
+			\ForAll{$S \subseteq V$ tal que $|S|=i$}
+			
+			\If{\Call{EsDominante}{$G,S$}}
+			\State \Return $(\text{Verdadero},S)$
+			\EndIf
+			
+			\EndFor
+			
+			\EndFor
+			
+			\State \Return $(\text{Falso},\text{Nulo})$
+			
+			\EndFunction
+			
+		\end{algorithmic}
+	\end{algorithm}
+	
+	El algoritmo verifica inicialmente si $k\geq n$, en cuyo caso 
+	retorna directamente el conjunto de todos los vértices. 
+	De lo contrario, genera progresivamente los subconjuntos 
+	en orden creciente de tamaño, sin almacenarlos simultáneamente 
+	en memoria, y verifica si alguno es dominante. La búsqueda 
+	finaliza al encontrar una solución válida o al agotar todos 
+	los candidatos, retornando un valor verdadero o falso, 
+	respectivamente.
+	
+	\subsection{Implementación}
+	Para el problema del conjunto dominante, esta estrategia 
+	consiste en generar los posibles subconjuntos de vértices 
+	del grafo cuyo tamaño sea menor o igual que $k$, y verificar 
+	si alguno de ellos constituye un conjunto dominante.
+	La búsqueda se realiza en orden creciente de tamaño, 
+	comenzando por el conjunto vacío y continuando con los 
+	subconjuntos de uno, dos y demás elementos, hasta alcanzar 
+	el tamaño máximo permitido. 
+	Para cada subconjunto candidato se utiliza la función
+	\texttt{es\_dominante()} definida anteriormente, con el
+	propósito de verificar si todos los vértices del grafo
+	se encuentran dominados.
+	Si se encuentra un conjunto que satisface esta condición,
+	el algoritmo finaliza y retorna un valor verdadero junto
+	con el conjunto dominante encontrado. En caso contrario,
+	si se evalúan todos los candidatos sin encontrar una
+	solución, retorna un valor falso.
+	
+	\subsection{Análisis de complejidad}
+	
+	\subsubsection{Complejidad temporal}
+	
+	Sean $n=|V|$ y $m=|E|$. En el peor caso, el algoritmo no encuentra un conjunto
+	dominante válido y debe evaluar todos los subconjuntos
+	de vértices cuyo tamaño sea menor o igual que $k$.
+	La cantidad total de candidatos está dada por:
+	\[
+	|\mathcal{C}|=\sum_{i=0}^{k}\binom{n}{i} \leq 2^n = \sum_{i=1}^{n}\binom{n}{i}.
+	\]
+	
+	
+	Para cada candidato de tamaño $i$, se realiza la
+	generación de una combinación, se convierte a un
+	conjunto y la verificación de la propiedad de dominación.
+	
+	Las dos primeras operaciones tienen una complejidad
+	de $O(i+1)$, mientras que la función de verificación
+	de dominación, analizada anteriormente, tiene una
+	complejidad temporal de $O(n+m)$.
+	
+	Por lo tanto, el costo de evaluar cada candidato es:
+	\[
+	T_{\text{candidato}}=
+	O(i+1)+O(i+1)+O(n+m)+O(1).
+	\]
+	
+	Dado que $i\leq n$, se obtiene:
+	
+	\[
+	T_{\text{candidato}}=O(n+m).
+	\]
+	
+	Considerando el costo inicial de construir la lista
+	de vértices, la cantidad máxima de candidatos y el
+	costo de evaluar cada uno, se obtiene:
+	\[
+	T(n,m)=O(n)+O(2^n)\cdot O(n+m).
+	\]
+	
+	\[
+	T(n,m)=O(n+(n+m)2^n).
+	\]
+	
+	Finalmente, eliminando el término de menor orden:
+	\[
+	\boxed{T(n,m)=O((n+m)2^n).}
+	\]
+	
+	Por lo tanto, la estrategia de fuerza bruta presenta
+	una complejidad temporal exponencial en el peor caso.
+	
+	\subsubsection{Complejidad espacial}
+	
+	El algoritmo utiliza una lista de vértices de tamaño
+	$n$, un iterador de combinaciones de tamaño $O(n+i)$,
+	una tupla y un conjunto candidato de tamaño $i$.
+	Adicionalmente, la función de verificación de dominación
+	utiliza estructuras auxiliares de tamaño máximo $n$.
+	Por lo tanto:	
+	\[
+	E(n,i)=O(n+n+i+i+i+n+1)=O(n+i).
+	\]
+	Dado que $i\leq n$, se obtiene:
+	\[
+	\boxed{E(n)=O(n).}
+	\]
+	
+	Aunque la cantidad de candidatos puede crecer de manera
+	exponencial, estos se generan progresivamente, sin
+	necesidad de almacenarlos simultáneamente en memoria.
+	
+	\section{Estrategia de Backtracking}
+	\subsection{Pseudocodigo}
+	\begin{algorithm}[H]
+		\caption{Dominating Set mediante Backtracking}
+		\begin{algorithmic}[1]
+			
+			\Require Grafo $G=(V,E)$, entero $k\geq 0$
+			\Ensure $(\text{Verdadero},S)$ si existe una solución,
+			$(\text{Falso},\varnothing)$ en caso contrario
+			
+			\State $L \gets$ lista de vértices de $V$
+			\State $n \gets |V|$
+			
+			\Function{Backtracking}{$i,S,D$}
+			
+			\If{$D=V$}
+			\State \Return $(\text{Verdadero},S)$
+			\EndIf
+			
+			\If{$|S|=k \lor i=n$}
+			\State \Return $(\text{Falso},\varnothing)$
+			\EndIf
+			
+			\State $v \gets L[i]$
+			\State $D' \gets D \cup N[v]$
+			
+			\If{$D'\neq D$}
+			\State $(b,S') \gets$
+			\Call{Backtracking}{$i+1,S\cup\{v\},D'$}
+			
+			\If{$b=\text{Verdadero}$}
+			\State \Return $(b,S')$
+			\EndIf
+			\EndIf
+			
+			\State \Return
+			\Call{Backtracking}{$i+1,S,D$}
+			
+			\EndFunction
+			
+			\State \Return \Call{Backtracking}{$0,\varnothing,\varnothing$}
+			
+		\end{algorithmic}
+	\end{algorithm}
+	
+	\subsection{Implementacion}
+	La estrategia de Backtracking consiste en determinar si 
+	existe una solución mediante la exploración de conjuntos 
+	candidatos y la poda de aquellas ramas que no pueden aportar 
+	una solución válida o cuya exploración resulta redundante.
+	Para ello, se aprovecha la función de vecindad cerrada 
+	para construir incrementalmente el conjunto de vértices 
+	dominados $D$, definido como:
+	\[
+	D=\bigcup_{v\in S}N[v].
+	\]
+	
+	Si existe una solución, el algoritmo finaliza la búsqueda 
+	cuando el conjunto de vértices dominados $D$ coincide con 
+	el conjunto de vértices $V$ del grafo inicial $G$.
+	Al considerar un vértice $v$, se verifica si la unión 
+	de su vecindad cerrada con el conjunto de vértices 
+	dominados actual incrementa dicho conjunto. Para ello, 
+	se calcula:
+	\[
+	D'=D\cup N[v].
+	\]
+	
+	Si se cumple que:
+	\[
+	D'\neq D,
+	\]
+	
+	entonces incluir el vértice $v$ permite dominar al menos 
+	un vértice adicional del grafo. En consecuencia, se 
+	explora la rama correspondiente a:
+	\[
+	S'=S\cup\{v\},
+	\qquad
+	D'=D\cup N[v].
+	\]
+	
+	Por el contrario, si al considerar la vecindad cerrada 
+	de $v$ se cumple que:
+	\[
+	D'=D,
+	\]
+	
+	entonces incluir dicho vértice no incrementa el conjunto 
+	de vértices dominados, pero sí aumenta la cardinalidad 
+	del conjunto candidato $S$.
+	Por lo tanto, se aplica una poda por dominación redundante,
+	descartando la rama correspondiente a la inclusión de $v$
+	y continuando únicamente con la rama que lo excluye.
+	Adicionalmente, se aplica una poda por cardinalidad 
+	cuando:
+	\[
+	|S|=k\land D\neq V.
+	\]
+	
+	Esta condición permite descartar las ramas en las que 
+	se ha alcanzado el tamaño máximo permitido sin dominar 
+	completamente el grafo.
+	De esta manera, durante toda la ejecución del algoritmo 
+	se mantienen los siguientes invariantes:
+	\[
+	S\subseteq V,
+	\qquad
+	|S|\leq k,
+	\qquad
+	D=\bigcup_{v\in S}N[v].
+	\]
+	
+	\subsubsection{Ilustracion: Arbol de decision}
+	\begin{figure}[H]
+		\centering
+		
+		\begin{tikzpicture}[
+			estado/.style={
+				draw,
+				rounded corners,
+				align=center,
+				minimum width=3cm,
+				minimum height=1cm,
+				font=\small,
+				fill=gray!8
+			},
+			poda/.style={
+				estado,
+				draw=red!80!black,
+				fill=red!10
+			},
+			solucion/.style={
+				estado,
+				draw=green!50!black,
+				fill=green!15
+			},
+			noexplorado/.style={
+				estado,
+				dashed,
+				draw=gray,
+				fill=gray!5
+			},
+			rama/.style={
+				-{Stealth},
+				thick
+			},
+			etiqueta/.style={
+				font=\scriptsize,
+				fill=white,
+				inner sep=2pt
+			}
+			]
+			
+			% Estado inicial
+			\node[estado] (A) at (0,0)
+			{$S=\varnothing$\\$D=\varnothing$};
+			
+			% Evaluación del vértice 2
+			\node[estado] (B) at (-2.6,-2.2)
+			{$S=\{2\}$\\$D=\{1,2,3\}$};
+			
+			\node[noexplorado] (C) at (3.5,-2.2)
+			{No explorado};
+			
+			% Evaluación del vértice 1
+			\node[poda] (D) at (-5.2,-4.4)
+			{$S=\{1,2\}$\\$D=\{1,2,3\}$};
+			
+			\node[estado] (E) at (0,-4.4)
+			{$S=\{2\}$\\$D=\{1,2,3\}$};
+			
+			% Evaluación del vértice 3
+			\node[poda] (F) at (-2.6,-6.6)
+			{$S=\{2,3\}$\\$D=\{1,2,3,4\}$};
+			
+			\node[estado] (G) at (2.6,-6.6)
+			{$S=\{2\}$\\$D=\{1,2,3\}$};
+			
+			% Evaluación del vértice 4
+			\node[solucion] (H) at (0,-8.8)
+			{$S=\{2,4\}$\\$D=V$};
+			
+			\node[noexplorado] (I) at (5.2,-8.8)
+			{No explorado};
+			
+			% Ramas del árbol
+			\draw[rama] (A) -- node[etiqueta,above,sloped]
+			{Incluir 2} (B);
+			
+			\draw[rama,dashed,gray] (A) --
+			node[etiqueta,above,sloped]{Excluir 2} (C);
+			
+			\draw[rama,dashed,red] (B) --
+			node[etiqueta,above,sloped]{Incluir 1} (D);
+			
+			\draw[rama] (B) -- node[etiqueta,above,sloped]
+			{Excluir 1} (E);
+			
+			\draw[rama] (E) -- node[etiqueta,above,sloped]
+			{Incluir 3} (F);
+			
+			\draw[rama] (E) -- node[etiqueta,above,sloped]
+			{Excluir 3} (G);
+			
+			\draw[rama] (G) -- node[etiqueta,above,sloped]
+			{Incluir 4} (H);
+			
+			\draw[rama,dashed,gray] (G) --
+			node[etiqueta,above,sloped]{Excluir 4} (I);
+			
+			% Descripción de las podas
+			\node[below=2mm of D,
+			align=center,
+			text=red!80!black,
+			font=\scriptsize]
+			{\textbf{Poda por dominación}\\
+				redundante\\
+				$D'=D$};
+			
+			\node[below=2mm of F,
+			align=center,
+			text=red!80!black,
+			font=\scriptsize]
+			{\textbf{Poda por cardinalidad}\\
+				$|S|=k \land D\neq V$};
+			
+			% Solución encontrada
+			\node[below=2mm of H,
+			align=center,
+			text=green!50!black,
+			font=\small]
+			{\textbf{Solución encontrada}};
+			
+		\end{tikzpicture}
+		
+		\caption{Árbol de decisión del algoritmo de Backtracking
+			para el problema Dominating Set con $k=2$.}
+		
+		\label{fig:arbol-backtracking}
+	\end{figure}
+	
+	\subsubsection{Complejidad temporal}
+	
+	Sea $n=|V|$ el número de vértices del grafo y $r$ el número 
+	de vértices pendientes por evaluar en cada llamado recursivo.
+	En el peor caso, cada llamado recursivo puede generar dos 
+	nuevos llamados, correspondientes a incluir o excluir un 
+	vértice del conjunto candidato $S$.
+	Las operaciones de unión, copia y comparación de conjuntos 
+	presentan una complejidad temporal promedio acotada por $O(n)$.
+	
+	Por lo tanto, se obtiene la siguiente ecuación de recurrencia:
+	\[
+	T(r)\leq 2T(r-1)+O(n).
+	\]
+	
+	El árbol de recursión tiene una profundidad máxima de $n$,
+	y en el peor caso, la cantidad de nodos está acotada por:
+	\[
+	\sum_{i=0}^{n}2^i=2^{n+1}-1.
+	\]
+	
+	Dado que el costo computacional por cada nodo está acotado 
+	por $O(n)$, se obtiene:
+	\[
+	T(n)=O\left(n(2^{n+1}-1)\right).
+	\]
+	
+	Simplificando, la complejidad temporal está acotada por:
+	\[
+	\boxed{T(n)=O(n2^n)}
+	\]
+	
+	Aunque las podas por cardinalidad y dominación redundante 
+	permiten reducir la cantidad de llamados recursivos, la 
+	cota superior general de la complejidad temporal sigue 
+	siendo exponencial.
+	
+	\subsubsection{Complejidad espacial}
+	
+	La profundidad máxima de la pila de recursión es $n$, 
+	puesto que en cada llamado recursivo se avanza al siguiente 
+	vértice del grafo.
+	En cada nivel de la recursión se almacenan principalmente 
+	el conjunto de vértices seleccionados $S$ y el conjunto 
+	de vértices dominados $D$.
+	Dado que ambos conjuntos son subconjuntos de $V$, se cumple:
+	\[
+	|S|\leq n, \qquad |D|\leq n.
+	\]
+	
+	Por lo tanto, el espacio requerido por cada llamado 
+	recursivo está acotado por:
+	\[
+	O(n+n)=O(n).
+	\]
+	
+	Considerando los $n$ niveles de profundidad máxima de 
+	la pila de recursión, se obtiene:
+	\[
+	O(n\cdot n).
+	\]
+	
+	En consecuencia, la complejidad espacial auxiliar del 
+	algoritmo está acotada por:
+	\[
+	\boxed{O(n^2)}
+	\]
+	
+	\section{Programacion dinamica: memorizacion}
+	
+	\subsection{pseudocodigo}
+	
+	\begin{algorithm}[H]
+		\caption{Dominating Set mediante Memoización}
+		\label{alg:memoizacion}
+		\begin{algorithmic}[1]
+			
+			\Require Grafo $G=(V,E)$, entero $k\geq 0$
+			\Ensure $(\text{Verdadero},S)$ si existe una solución,
+			$(\text{Falso},\text{Nulo})$ en caso contrario
+			
+			\State $L \gets$ lista de vértices de $V$
+			\State $n \gets |V|$
+			\State $memo \gets$ diccionario vacío
+			
+			\Function{Resolver}{$i,S,D$}
+			
+			\If{$D=V$}
+			\State \Return $(\text{Verdadero},S)$
+			\EndIf
+			
+			\If{$|S|=k \lor i=n$}
+			\State \Return $(\text{Falso},\text{Nulo})$
+			\EndIf
+			
+			\State $r \gets k-|S|$
+			\State $e \gets (i,D,r)$
+			
+			\If{$e\in memo$}
+			\State \Return $(memo[e],\text{Nulo})$
+			\EndIf
+			
+			\State $v \gets L[i]$
+			\State $D' \gets D\cup N[v]$
+			
+			\If{$D'\neq D$}
+			
+			\State $(b,S') \gets$
+			\Call{Resolver}{$i+1,S\cup\{v\},D'$}
+			
+			\If{$b=\text{Verdadero}$}
+			\State \Return $(b,S')$
+			\EndIf
+			
+			\EndIf
+			
+			\State $(b,S') \gets$
+			\Call{Resolver}{$i+1,S,D$}
+			
+			\If{$b=\text{Verdadero}$}
+			\State \Return $(b,S')$
+			\EndIf
+			
+			\State $memo[e]\gets\text{Falso}$
+			
+			\State \Return $(\text{Falso},\text{Nulo})$
+			
+			\EndFunction
+			
+			\State \Return
+			\Call{Resolver}{$0,\varnothing,\varnothing$}
+			
+		\end{algorithmic}
+	\end{algorithm}
+	
+	\subsection{Implementación}
+	
+	La estrategia de Memoización consiste en almacenar los 
+	resultados de los subproblemas previamente resueltos, 
+	con el propósito de evitar su evaluación repetida durante 
+	la búsqueda de un conjunto dominante.
+	Al igual que en la estrategia de Backtracking, se exploran 
+	recursivamente las posibilidades de incluir o excluir cada 
+	vértice del grafo, conservando las podas por cardinalidad 
+	y dominación redundante.
+	Sin embargo, se incorpora un diccionario denominado 
+	\texttt{memo}, en el cual se almacenan los estados cuya 
+	exploración no produjo una solución válida.
+	
+	\subsubsection{Representación del estado}
+	
+	Cada subproblema se identifica mediante una tupla:
+	
+	\[
+	e=(i,D,r),
+	\]
+	
+	donde:
+	
+	\begin{itemize}
+		\item $i$: índice del siguiente vértice por evaluar.
+		
+		\item $D$: conjunto de vértices dominados hasta 
+		el momento.
+		
+		\item $r=k-|S|$: cantidad máxima de vértices 
+		adicionales que pueden seleccionarse.
+	\end{itemize}
+	
+	No es necesario almacenar el conjunto $S$ como parte 
+	del estado, puesto que las posibilidades de completar 
+	una solución dependen únicamente de los vértices que 
+	quedan por evaluar, los vértices dominados y la cantidad 
+	de vértices que todavía pueden seleccionarse.
+	Por lo tanto, dos conjuntos candidatos diferentes 
+	$S_1$ y $S_2$ representan el mismo subproblema si:
+	\[
+	i_1=i_2,
+	\qquad
+	D_1=D_2,
+	\qquad
+	|S_1|=|S_2|.
+	\]
+	
+	Aunque los vértices seleccionados sean diferentes, 
+	ambos estados poseen las mismas posibilidades de 
+	completar una solución.
+	Antes de explorar un subproblema, se verifica si su 
+	estado se encuentra almacenado en el diccionario 
+	\texttt{memo}. En caso afirmativo, se retorna directamente 
+	el resultado previamente calculado.
+	Si el estado no se encuentra almacenado, se exploran 
+	las ramas correspondientes a la inclusión y exclusión 
+	del vértice actual.
+	
+	Si ninguna de estas ramas permite encontrar una solución, 
+	se almacena el resultado:
+	\[
+	memo[e]=\text{Falso}.
+	\]
+	
+	De esta manera, cualquier aparición posterior del mismo 
+	subproblema podrá descartarse sin necesidad de explorar 
+	nuevamente sus ramas.
+	No es necesario almacenar los estados exitosos, puesto 
+	que el algoritmo finaliza inmediatamente después de 
+	encontrar una solución válida.
+	
+	\subsection{Análisis de complejidad}
+	
+	\subsubsection{Complejidad temporal}
+	
+	Sean $n=|V|$ el número de vértices del grafo y $k$ 
+	la cardinalidad máxima permitida para el conjunto 
+	dominante.
+	Cada subproblema se encuentra identificado por el estado:
+	\[
+	e=(i,D,r).
+	\]
+	
+	Considerando los posibles valores de cada componente,
+	se tiene que:
+	
+	\begin{itemize}
+		\item El índice $i$ puede tomar $n+1$ valores:
+		\[
+		i\in\{0,1,\ldots,n\}.
+		\]
+		
+		\item El conjunto $D$ es un subconjunto de $V$,
+		por lo que existen como máximo $2^n$ posibles 
+		conjuntos de vértices dominados:
+		\[
+		D\in\mathcal{P}(V).
+		\]
+		
+		\item La cantidad de vértices adicionales que 
+		pueden seleccionarse toma como máximo $k+1$ valores:
+		\[
+		r\in\{0,1,\ldots,k\}.
+		\]
+	\end{itemize}
+	
+	Por lo tanto, la cantidad teórica de estados posibles 
+	está acotada por:
+	
+	\[
+	(n+1)(k+1)2^n.
+	\]
+	
+	Sin embargo, no todos estos estados son alcanzables 
+	durante la ejecución del algoritmo.
+	
+	Cada llamado recursivo genera como máximo dos nuevos 
+	llamados, correspondientes a incluir o excluir un 
+	vértice. Además, la profundidad del árbol de recursión 
+	está acotada por $n$.
+	
+	Por lo tanto, incluso sin considerar la Memoización 
+	ni las podas, la cantidad máxima de llamados 
+	recursivos está acotada por:
+	
+	\[
+	\sum_{i=0}^{n}2^i=2^{n+1}-1.
+	\]
+	
+	De esta manera, se obtiene una cota superior de 
+	$O(2^n)$ para la cantidad de estados evaluados 
+	durante una ejecución.
+	
+	En cada llamado recursivo se realizan principalmente 
+	las siguientes operaciones:
+	
+	\begin{itemize}
+		\item Comparación de conjuntos.
+		\item Construcción del estado mediante 
+		\texttt{frozenset}.
+		\item Consulta e inserción en el diccionario 
+		\texttt{memo}.
+		\item Unión de conjuntos para actualizar $S$ y $D$.
+	\end{itemize}
+	
+	Considerando el costo promedio de las operaciones 
+	sobre conjuntos y diccionarios de Python, el costo 
+	computacional por llamado recursivo se encuentra 
+	acotado por $O(n)$.
+	
+	Sea $q$ la cantidad de estados no terminales distintos
+	que se exploran completamente o se expanden durante 
+	la búsqueda. Cada uno de estos estados genera como 
+	máximo dos llamados recursivos.
+	
+	Considerando además el costo inicial de construir 
+	el conjunto y la lista de vértices, se obtiene:
+	
+	\[
+	T(n,q)=O(n+nq).
+	\]
+	
+	Dado que:	
+	\[
+	q=O(2^n),
+	\]
+	
+	se obtiene la siguiente cota superior general:
+	\[
+	T(n)=O(n+n2^n).
+	\]
+	
+	Finalmente:
+	\[
+	\boxed{T(n)=O(n2^n)}
+	\]
+	
+	Aunque la estrategia de Memoización presenta la misma 
+	cota superior temporal que Backtracking, puede reducir 
+	considerablemente la cantidad de llamados recursivos 
+	cuando diferentes ramas del árbol generan subproblemas 
+	equivalentes.
+	Esta mejora depende de la estructura del grafo y de 
+	la cantidad de estados repetidos durante la ejecución.
+	
+	\section{Programación dinámica: tabulacion}
+	
+	\subsection{Pseudocódigo}
+	
+	\begin{algorithm}[H]
+		\caption{Conjunto dominante mediante programación dinámica}
+		\begin{algorithmic}[1]
+			
+			\Function{DominanteProgramacionDinamica}{$G,k$}
+			\State $V \gets$ lista de vértices de $G$
+			\State $n \gets |V|$
+			
+			\If{$k \geq n$}
+			\State \Return $(\text{Verdadero},V)$
+			\EndIf
+			
+			\State Inicializar $DP$ y $P$ con $n+1$ diccionarios vacíos
+			\State $DP(0,\varnothing)\gets 0$
+			
+			\ForAll{$v\in V$}
+			\State $C[v]\gets N[v]$
+			\EndFor
+			
+			\For{$i\gets 1$ hasta $n$}
+			\ForAll{$(D,c)\in DP[i-1]$}
+			
+			\If{$c < DP(i,D)$}
+			\State $DP(i,D)\gets c$
+			\State $P(i,D)\gets (D,\text{Falso})$
+			\EndIf
+			
+			\State $D'\gets D\cup C[v_i]$
+			
+			\If{$c+1 < DP(i,D')$}
+			\State $DP(i,D')\gets c+1$
+			\State $P(i,D')\gets (D,\text{Verdadero})$
+			\EndIf
+			
+			\EndFor
+			\EndFor
+			
+			\If{$DP(n,V)>k$}
+			\State \Return $(\text{Falso},\text{Nulo})$
+			\EndIf
+			
+			\State $S\gets\varnothing$
+			\State $D\gets V$
+			
+			\For{$i\gets n$ hasta $1$ en orden decreciente}
+			\State $(A,b)\gets P(i,D)$
+			
+			\If{$b=\text{Verdadero}$}
+			\State $S\gets S\cup\{v_i\}$
+			\EndIf
+			
+			\State $D\gets A$
+			\EndFor
+			
+			\State \Return $(\text{Verdadero},S)$
+			\EndFunction
+			
+		\end{algorithmic}
+	\end{algorithm}
+	
+	
+	\subsection{Implementación de la estrategia}
+	
+	La estrategia aprovecha que diferentes subconjuntos de 
+	vértices seleccionados pueden dominar exactamente el mismo 
+	conjunto de vértices. En estos casos, se conserva únicamente 
+	la alternativa que requiere seleccionar la menor cantidad 
+	de vértices.
+	
+	Sea $V=\{v_1,v_2,\ldots,v_n\}$. Se define el estado 
+	$DP(i,D)$ como el mínimo número de vértices que deben 
+	seleccionarse entre los primeros $i$ vértices para dominar 
+	exactamente el subconjunto $D\subseteq V$.
+	
+	Los casos base están dados por:
+	\[
+	DP(0,D)=
+	\begin{cases}
+		0 & \text{si } D=\varnothing,\\
+		\infty & \text{si } D\neq\varnothing.
+	\end{cases}
+	\]
+	
+	Para cada vértice $v_i$ se consideran dos posibilidades: 
+	seleccionarlo o no seleccionarlo. De esta manera, se 
+	establece la relación de recurrencia:
+	\[
+	DP(i,D)=\min\left\{
+	DP(i-1,D),
+	1+\min_{\substack{A\subseteq V\\
+			A\cup N[v_i]=D}}DP(i-1,A)
+	\right\}.
+	\]
+	
+	El mínimo sobre un conjunto vacío se interpreta como 
+	infinito.
+	
+	Para recuperar el conjunto dominante se utiliza una matriz 
+	estructura $P(i,D)=(A,b)$, donde $A$ representa el conjunto 
+	dominado en el estado predecesor y $b$ indica si el vértice 
+	$v_i$ fue seleccionado.
+	
+	Ambas matrices se implementan mediante listas de 
+	diccionarios, utilizando el tipo de dato \texttt{frozenset} 
+	para representar los conjuntos dominados como claves. 
+	Esto permite generar y almacenar únicamente los estados 
+	alcanzables, sin enumerar previamente todos los subconjuntos. 
+	Las consultas a estados no almacenados en $DP$ retornan 
+	infinito.
+	
+	Durante el llenado se actualizan simultáneamente el costo 
+	mínimo y su correspondiente predecesor. Una vez considerados 
+	todos los vértices, se verifica si $DP(n,V)\leq k$ y, en 
+	caso de que se cumpla, se reconstruye el conjunto dominante 
+	recorriendo los predecesores en orden inverso.
+	
+	
+	\subsection{Diagrama de necesidades}
+	
+	Las matrices tienen dimensiones 
+	$(n+1)\times 2^n$. Sin embargo, debido a la representación 
+	mediante diccionarios, únicamente se almacenan los estados 
+	alcanzables.
+	
+	El llenado comienza en el estado $DP(0,\varnothing)=0$ 
+	y se realiza por filas en orden creciente de $i$, ya
+	que cada estado depende exclusivamente de los estados 
+	de la fila anterior. Dentro de cada fila no se requiere 
+	un orden específico de recorrido.
+	
+	La Figura~\ref{fig:necesidades_pd} presenta el diagrama 
+	de necesidades para el grafo camino de cinco vértices. 
+	Las flechas azules indican los predecesores alcanzables 
+	necesarios para calcular el estado 
+	$DP(3,\{1,2,3,4\})$.
+	
+	\begin{figure}[H]
+		\centering
+		
+		\begin{tikzpicture}[
+			x=1.65cm,
+			y=0.75cm,
+			every node/.style={font=\small}
+			]
+			
+			% Encabezados de las columnas
+			\node at (0,0.7) {$\varnothing$};
+			\node at (1,0.7) {$\{1,2\}$};
+			\node at (2,0.7) {$\{1,2,3\}$};
+			\node at (3,0.7) {$\{2,3,4\}$};
+			\node at (4,0.7) {$\{1,2,3,4\}$};
+			\node at (5,0.7) {$\cdots$};
+			\node at (6,0.7) {$V$};
+			
+			\node at (3,1.4) {Conjuntos dominados $D$};
+			
+			% Encabezados de las filas
+			\node at (-0.85,0.7) {$i$};
+			
+			\foreach \i in {0,...,5}{
+				\node at (-0.85,-\i) {$\i$};
+			}
+			
+			% Estado inicial
+			\fill[orange!30]
+			(-0.5,-0.5) rectangle (0.5,0.5);
+			
+			% Estados predecesores
+			\fill[green!30]
+			(0.5,-2.5) rectangle (1.5,-1.5);
+			
+			\fill[green!30]
+			(1.5,-2.5) rectangle (2.5,-1.5);
+			
+			% Estado que se desea calcular
+			\fill[blue!30]
+			(3.5,-3.5) rectangle (4.5,-2.5);
+			
+			% Estado solución
+			\fill[green!50]
+			(5.5,-5.5) rectangle (6.5,-4.5);
+			
+			% Cuadrícula
+			\draw[gray!70,step=1]
+			(-0.5,-5.5) grid (6.5,0.5);
+			
+			% Valores de los estados alcanzables
+			\foreach \x/\y/\c in {
+				0/0/0,
+				0/1/0,1/1/1,
+				0/2/0,1/2/1,2/2/1,
+				0/3/0,1/3/1,2/3/1,3/3/1,4/3/2,
+				0/4/0,1/4/1,2/4/1,3/4/1,4/4/2,6/4/2,
+				0/5/0,1/5/1,2/5/1,3/5/1,4/5/2,6/5/2
+			}{
+				\node at (\x,-\y) {$\c$};
+			}
+			
+			% Columnas omitidas para simplificar la representación
+			\foreach \i in {0,...,5}{
+				\node at (5,-\i) {$\cdots$};
+			}
+			
+			% Dependencias
+			\draw[->,blue,thick]
+			(3.75,-2.65) -- (1.25,-2.25);
+			
+			\draw[->,blue,thick]
+			(4,-2.65) -- (2.25,-2.25);
+			
+			% Orden de llenado
+			\draw[->,orange!80!black,very thick]
+			(-1.3,0) -- (-1.3,-5)
+			node[midway,left,rotate=90,anchor=south]
+			{Orden de llenado};
+			
+			% Leyenda
+			\fill[orange!30]
+			(-0.5,-6.2) rectangle (-0.2,-5.9);
+			\node[anchor=west] at (-0.1,-6.05)
+			{Estado inicial};
+			
+			\fill[green!30]
+			(3,-6.2) rectangle (3.3,-5.9);
+			\node[anchor=west] at (3.4,-6.05)
+			{Predecesores};
+			
+			\fill[blue!30]
+			(-0.5,-6.8) rectangle (-0.2,-6.5);
+			\node[anchor=west] at (-0.1,-6.65)
+			{Estado por calcular};
+			
+			\fill[green!50]
+			(3,-6.8) rectangle (3.3,-6.5);
+			\node[anchor=west] at (3.4,-6.65)
+			{Estado solución};
+			
+		\end{tikzpicture}
+		
+		\caption{Diagrama de necesidades de programación dinámica.
+			Se presenta una selección de los estados alcanzables,
+			omitiendo las columnas restantes para facilitar su lectura.}
+		\label{fig:necesidades_pd}
+		
+	\end{figure}
+	
+	
+	\subsection{Análisis de complejidad temporal}
+	
+	La inicialización de las estructuras requiere un tiempo 
+	$O(n)$, mientras que el cálculo de las vecindades cerradas 
+	de todos los vértices requiere:
+	\[
+	O\left(
+	\sum_{v\in V}(\operatorname{num}(v)+1)
+	\right)=O(n+m).
+	\]
+	
+	En la etapa $i$ existen como máximo $2^i$ estados 
+	alcanzables, dado que cada uno de los primeros $i$ 
+	vértices puede seleccionarse o no seleccionarse.
+	
+	Por lo tanto, en el peor caso, la cantidad total de 
+	estados procesados durante el llenado está acotada por:	
+	\[
+	\sum_{i=1}^{n}2^{i-1}=2^n-1.
+	\]
+	
+	Para cada estado se realizan dos transiciones. La unión 
+	de conjuntos, el cálculo del hash de un nuevo 
+	\texttt{frozenset} y la comparación de claves requieren 
+	un tiempo acotado por $O(n)$, bajo el comportamiento 
+	esperado de las tablas hash.
+	
+	En consecuencia, el costo del llenado de las matrices es:	
+	\[
+	T_{\text{llenado}}(n)
+	=O\left(n\sum_{i=1}^{n}2^{i-1}\right)
+	=O(n2^n).
+	\]
+	
+	La verificación de la existencia de una solución requiere 
+	$O(n)$, mientras que su recuperación está acotada por 
+	$O(n^2)$, considerando las consultas a la estructura de 
+	predecesores.
+	
+	La complejidad temporal total está acotada por:	
+	\[
+	T(n,m)=O(n+m+n2^n+n^2).
+	\]
+	
+	Dado que el término exponencial domina a los términos 
+	polinómicos, se obtiene:	
+	\[
+	\boxed{T(n,m)=O(n2^n)}
+	\]
+	
+	
+	\subsection{Análisis de complejidad espacial}
+	
+	La lista de vértices requiere un espacio $O(n)$ y el 
+	almacenamiento de las vecindades cerradas requiere 
+	$O(n+m)$.
+	
+	La cantidad total de estados almacenados en todas las 
+	etapas está acotada por:	
+	\[
+	\sum_{i=0}^{n}2^i=2^{n+1}-1.
+	\]
+	
+	Cada estado de $DP$ almacena un conjunto de vértices 
+	dominados de tamaño máximo $n$ y un costo entero. 
+	Por lo tanto:	
+	\[
+	S_{DP}(n)=O(n2^n).
+	\]
+	
+	La estructura $P$ almacena, para cada estado, una referencia 
+	al conjunto predecesor y un valor booleano. Las referencias 
+	y las parejas almacenadas requieren un espacio adicional 
+	de $O(2^n)$, sin necesidad de copiar los conjuntos.
+	
+	El espacio ocupado por los objetos \texttt{frozenset} 
+	referenciados por ambas estructuras está acotado por 
+	$O(n2^n)$. Finalmente, el conjunto solución requiere un 
+	espacio máximo de $O(n)$.
+	
+	Por lo tanto, la complejidad espacial auxiliar total 
+	está acotada por:	
+	\[
+	S(n,m)=O(n+m+n2^n+2^n).
+	\]
+	
+	Conservando el término dominante, se obtiene:	
+	\[
+	\boxed{S(n,m)=O(n2^n)}
+	\]
+	\section{MEMORIZACIÓN}
+	\section{Pruebas de correctitud}
+	
+	\subsection{Pruebas con resultados conocidos}
+	
+	Con el propósito de realizar una prueba robusta de 
+	correctitud de las cuatro estrategias, se establecieron 
+	15 casos de prueba con resultados conocidos, considerando 
+	diferentes estructuras de grafos, casos especiales y 
+	valores del parámetro $k$.
+	
+	\begin{table}[H]
+		\centering
+		\small
+		\begin{tabular}{clccc}
+			\hline
+			\textbf{Caso} & \textbf{Tipo de grafo} & \textbf{$n$}
+			& \textbf{$k$} & \textbf{Resultado esperado} \\
+			\hline
+			1  & Vacío                 & 0 & 0  & Verdadero \\
+			2  & Unitario              & 1 & 0  & Falso     \\
+			3  & Unitario              & 1 & 1  & Verdadero \\
+			4  & Sin aristas           & 5 & 4  & Falso     \\
+			5  & Sin aristas           & 5 & 5  & Verdadero \\
+			6  & Completo              & 5 & 1  & Verdadero \\
+			7  & Camino                & 5 & 1  & Falso     \\
+			8  & Camino                & 5 & 2  & Verdadero \\
+			9  & Ciclo                 & 6 & 2  & Verdadero \\
+			10 & Estrella              & 5 & 1  & Verdadero \\
+			11 & Desconectado          & 5 & 1  & Falso     \\
+			12 & Desconectado          & 5 & 2  & Verdadero \\
+			13 & Con vértices aislados & 5 & 2  & Falso     \\
+			14 & Con vértices aislados & 5 & 3  & Verdadero \\
+			15 & Camino                & 5 & 10 & Verdadero \\
+			\hline
+		\end{tabular}
+		\caption{Casos de prueba con resultados conocidos.}
+		\label{tab:casos_prueba}
+	\end{table}
+	
+	La selección de estos casos permite evaluar el comportamiento 
+	de las estrategias ante grafos vacíos, vértices aislados, 
+	diferentes estructuras de conectividad y valores límite del 
+	parámetro $k$, incluyendo instancias que admiten una solución 
+	y otras que no.
+	
+	Las pruebas se implementaron mediante las herramientas
+	\texttt{pytest} e \texttt{ipytest}, utilizando una doble
+	parametrización sobre los casos de prueba y las estrategias,
+	lo que permite evaluar cada combinación de manera
+	independiente.
+	
+	Para cada prueba se verificaron las siguientes condiciones:
+	
+	\begin{itemize}
+		\item El resultado booleano coincide con el resultado
+		esperado.
+		
+		\item Si el resultado es verdadero, el conjunto retornado
+		satisface las restricciones del problema, verificadas
+		mediante la función \texttt{validar\_solucion}.
+		
+		\item Si el resultado es falso, el conjunto retornado
+		corresponde a \texttt{None}.
+	\end{itemize}
+	
+	No se exige que las estrategias retornen el mismo conjunto
+	dominante, puesto que una instancia puede admitir múltiples
+	soluciones válidas.
+	
+	
+	\subsection{Resultados de las pruebas}
+	
+	La Tabla~\ref{tab:resultados_pruebas} presenta los resultados
+	obtenidos para cada una de las estrategias.
+	
+	\begin{table}[H]
+		\centering
+		\begin{tabular}{lccc}
+			\hline
+			\textbf{Estrategia} &
+			\textbf{Pruebas} &
+			\textbf{Exitosas} &
+			\textbf{Fallidas} \\
+			\hline
+			Fuerza Bruta         & 15 & 15 & 0 \\
+			Backtracking        & 15 & 15 & 0 \\
+			Programación Dinámica & 15 & 15 & 0 \\
+			Memorización         & 15 & 15 & 0 \\
+			\hline
+			\textbf{Total} & \textbf{60} & \textbf{60} & \textbf{0} \\
+			\hline
+		\end{tabular}
+		\caption{Resultados de las pruebas de correctitud.}
+		\label{tab:resultados_pruebas}
+	\end{table}
+	
+	Las cuatro estrategias superaron satisfactoriamente la
+	totalidad de las 60 pruebas realizadas, obteniendo un
+	porcentaje de éxito del 100\%.
+	
+	Estos resultados proporcionan evidencia del correcto
+	funcionamiento de las implementaciones frente a los
+	casos especiales evaluados, tanto en la respuesta al
+	problema de decisión como en la validez de los conjuntos
+	dominantes retornados.
+	
+	Si bien las pruebas no constituyen una demostración formal
+	de correctitud para todas las posibles instancias, permiten
+	continuar con la evaluación experimental del rendimiento
+	de las estrategias.
+	
+	\section{Diseño Experimental}
+\subsection{Métricas de evaluación}
+
+Para evaluar el rendimiento de las cuatro estrategias
+implementadas se establecieron dos métricas principales:
+el tiempo de ejecución y el consumo de memoria RAM.
+Estas métricas permiten analizar experimentalmente el
+comportamiento temporal y espacial de los algoritmos
+bajo diferentes características de las instancias.
+
+\subsubsection{Tiempo de ejecución}
+
+El tiempo de ejecución corresponde al tiempo real
+transcurrido desde el inicio de la ejecución del algoritmo
+hasta la obtención de su resultado.
+
+Para realizar esta medición se implementó una clase
+\texttt{Timer}, utilizada como gestor de contexto
+(\textit{context manager}), que emplea la función
+\texttt{perf\_counter()} de la biblioteca \texttt{time}
+de Python.
+
+El tiempo de ejecución se calcula mediante
+
+\[
+T = t_f - t_i,
+\]
+
+donde $t_i$ representa el instante de inicio y $t_f$
+el instante de finalización del algoritmo.
+
+Los tiempos se expresan en segundos. La medición no incluye
+la generación de las instancias, la creación del proceso
+independiente, la validación de las soluciones ni el
+almacenamiento de los resultados.
+
+\subsubsection{Consumo de memoria}
+
+El consumo de memoria se determinó mediante la biblioteca
+\texttt{psutil}, ejecutando cada algoritmo en un proceso
+independiente y monitoreando periódicamente la memoria
+residente del proceso (\textit{Resident Set Size}, RSS).
+
+Se registraron dos valores:
+
+\begin{itemize}
+	\item \textbf{Memoria inicial:} cantidad de memoria
+	residente del proceso inmediatamente antes de iniciar
+	la ejecución del algoritmo.
+	
+	\item \textbf{Memoria pico:} mayor cantidad de memoria
+	residente registrada durante la ejecución del proceso,
+	considerando tanto las mediciones periódicas como el
+	máximo histórico de memoria residente proporcionado
+	por el sistema operativo.
+\end{itemize}
+
+Los valores de memoria se expresaron en mebibytes (MiB),
+mediante la conversión
+
+\[
+M_{\mathrm{MiB}} =
+\frac{M_{\mathrm{bytes}}}{2^{20}}.
+\]
+
+Para la comparación espacial de los algoritmos se utilizó
+la memoria pico como métrica principal.
+
+Es importante señalar que esta medición incluye la memoria
+base del proceso de Python, por lo que no representa
+exclusivamente la memoria auxiliar utilizada por el
+algoritmo.
+
+\subsubsection{Medidas estadísticas}
+
+Para cada estrategia y configuración experimental se
+calcularon las siguientes medidas estadísticas, tanto
+para el tiempo de ejecución como para la memoria pico:
+
+\begin{itemize}
+	\item Valor mínimo.
+	\item Valor máximo.
+	\item Promedio.
+	\item Mediana.
+	\item Desviación estándar muestral.
+\end{itemize}
+
+Adicionalmente, se registraron la cantidad total de
+ejecuciones, la cantidad de ejecuciones completadas y no
+completadas.
+
+\subsection{Generación y selección de instancias}
+
+Las instancias utilizadas durante la experimentación
+corresponden a grafos simples, no dirigidos y generados
+aleatoriamente. Cada instancia del problema está determinada
+por un grafo $G=(V,E)$ y un entero no negativo $k$, que
+establece la cardinalidad máxima permitida para el
+conjunto dominante.
+
+\subsubsection{Generación de grafos aleatorios}
+
+Para la generación de los grafos se utilizó un modelo
+aleatorio $G(n,p)$, donde $n$
+representa el número de vértices y $p$ la probabilidad
+de existencia de una arista entre dos vértices distintos.
+
+Inicialmente se construye el conjunto de vértices
+
+\[
+V=\{1,2,\ldots,n\},
+\]
+
+sin establecer ninguna arista. Posteriormente, se recorre
+cada pareja de vértices $(u,v)$ tal que $u<v$ y se genera
+un número aleatorio $r$ uniformemente distribuido
+en el intervalo $[0,1)$.
+
+La arista $\{u,v\}$ se incorpora al grafo si
+
+\[
+r<p.
+\]
+
+Cuando una arista es incorporada, se actualizan las
+adyacencias de ambos vértices, garantizando que el grafo
+sea no dirigido.
+
+Al considerar únicamente parejas con $u<v$, se evita
+la generación de lazos y aristas múltiples. No se impusieron
+restricciones de conexidad, por lo que las instancias
+pueden contener componentes desconectadas o vértices
+aislados.
+
+Cada grafo se representa mediante un diccionario de Python,
+en el cual las claves corresponden a los vértices y los
+valores son conjuntos que contienen sus respectivos
+vértices adyacentes.
+
+\subsubsection{Tamaño de las instancias}
+
+Se establecieron tres categorías de grafos según su número
+de vértices: pequeños, medianos y grandes. Cada categoría
+contiene tres tamaños diferentes, como se presenta en
+la Tabla~\ref{tab:tamanos_grafos}.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Clasificación de los grafos según su tamaño.}
+	\label{tab:tamanos_grafos}
+	\begin{tabular}{lc}
+		\hline
+		\textbf{Categoría} & \textbf{Número de vértices ($n$)} \\
+		\hline
+		Pequeños & 10, 12, 15 \\
+		Medianos & 18, 20, 22 \\
+		Grandes  & 25, 27, 30 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Para cada combinación de tamaño y probabilidad de aristas
+se generaron 50 instancias. Los mismos grafos fueron
+utilizados para evaluar las cuatro estrategias, garantizando
+que la comparación se realizara sobre las mismas entradas.
+
+\subsubsection{Densidad de los grafos}
+
+Se establecieron tres niveles de probabilidad de existencia
+de aristas, correspondientes a grafos de densidad esperada
+baja, media y alta.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Niveles de probabilidad de aristas.}
+	\label{tab:densidades_grafos}
+	\begin{tabular}{lc}
+		\hline
+		\textbf{Clasificación} & \textbf{Probabilidad ($p$)} \\
+		\hline
+		Baja  & 0.1 \\
+		Media & 0.5 \\
+		Alta  & 0.9 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+
+La probabilidad $p$ determina la densidad esperada del
+grafo, pero no necesariamente coincide con su densidad
+real, debido a la naturaleza aleatoria del procedimiento
+de generación.
+
+\subsubsection{Selección del parámetro $k$}
+
+El parámetro $k$ se estableció proporcionalmente al
+número de vértices del grafo mediante la expresión
+
+\[
+k=\lfloor \alpha n \rfloor,
+\]
+
+donde $\alpha$ representa la proporción máxima de vértices
+que pueden pertenecer al conjunto dominante.
+
+Los valores de $\alpha$ se establecieron de acuerdo con
+el objetivo de cada experimento.
+
+\subsubsection{Configuraciones experimentales}
+
+Se diseñaron tres experimentos con el propósito de estudiar
+la influencia del tamaño del grafo, su densidad y el
+parámetro $k$ sobre el rendimiento de las estrategias.
+
+\paragraph{Experimento 1: Influencia del número de vértices.}
+
+El objetivo de este experimento es evaluar el comportamiento
+de los algoritmos conforme aumenta el número de vértices
+del grafo.
+
+Se utilizaron los nueve tamaños establecidos, manteniendo
+fija la probabilidad de aristas en $p=0.5$ y la proporción
+asociada al parámetro $k$ en $\alpha=0.4$.
+
+Por tanto, para cada tamaño se estableció
+
+\[
+k=\lfloor 0.4n \rfloor.
+\]
+
+Se generaron 50 grafos por tamaño, obteniendo un total de
+
+\[
+9\cdot 50=450 \text{ grafos}.
+\]
+
+Cada grafo fue evaluado mediante las cuatro estrategias,
+para un total de
+
+\[
+450\cdot 4=1800 \text{ ejecuciones}.
+\]
+
+\paragraph{Experimento 2: Influencia de la densidad.}
+
+El objetivo de este experimento es analizar cómo influye
+la densidad del grafo en el rendimiento de los algoritmos.
+
+Para cada uno de los nueve tamaños se utilizaron las
+probabilidades
+
+\[
+p\in\{0.1,0.5,0.9\},
+\]
+
+manteniendo la proporción $\alpha=0.4$ para determinar
+el parámetro $k$.
+
+Se establecieron 27 configuraciones experimentales,
+correspondientes a las combinaciones entre los nueve
+tamaños y las tres probabilidades de aristas.
+
+Se generaron 50 grafos por configuración, obteniendo
+
+\[
+9\cdot 3\cdot 50=1350 \text{ grafos}.
+\]
+
+En consecuencia, se realizaron
+
+\[
+1350\cdot 4=5400 \text{ ejecuciones}.
+\]
+
+\paragraph{Experimento 3: Influencia del parámetro $k$.}
+
+El objetivo de este experimento es determinar cómo afecta
+la restricción sobre la cardinalidad del conjunto dominante
+al rendimiento de los algoritmos.
+
+Se utilizaron los nueve tamaños de grafos, manteniendo
+fija la probabilidad de aristas en $p=0.5$ y variando
+la proporción $\alpha$ de acuerdo con
+
+\[
+\alpha\in\{0.2,0.4,0.6,0.8\}.
+\]
+
+Los valores del parámetro $k$ utilizados para cada tamaño
+se presentan en la Tabla~\ref{tab:valores_k}.
+
+\begin{table}[H]
+	\centering
+	\caption{Valores del parámetro $k$ para el Experimento 3.}
+	\label{tab:valores_k}
+	\begin{tabular}{ccccc}
+		\hline
+		\textbf{$n$} & \textbf{20\%} & \textbf{40\%}
+		& \textbf{60\%} & \textbf{80\%} \\
+		\hline
+		10 & 2 & 4  & 6  & 8  \\
+		12 & 2 & 4  & 7  & 9  \\
+		15 & 3 & 6  & 9  & 12 \\
+		18 & 3 & 7  & 10 & 14 \\
+		20 & 4 & 8  & 12 & 16 \\
+		22 & 4 & 8  & 13 & 17 \\
+		25 & 5 & 10 & 15 & 20 \\
+		27 & 5 & 10 & 16 & 21 \\
+		30 & 6 & 12 & 18 & 24 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Cada uno de los 450 grafos generados fue evaluado con
+los cuatro valores de $k$ mediante las cuatro estrategias.
+
+De esta manera, la estructura del grafo permanece constante
+al modificar $k$, permitiendo estudiar la influencia de
+este parámetro sin introducir variaciones adicionales
+en las aristas del grafo.
+
+El número total de ejecuciones fue
+
+\[
+450\cdot 4\cdot 4=7200 \text{ ejecuciones}.
+\]
+
+\subsubsection{Resumen del diseño experimental}
+
+La Tabla~\ref{tab:resumen_experimentos} presenta la
+distribución de instancias y ejecuciones correspondientes
+a los tres experimentos.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Resumen de las configuraciones experimentales.}
+	\label{tab:resumen_experimentos}
+	\begin{tabular}{lrrr}
+		\hline
+		\textbf{Experimento} &
+		\textbf{Configuraciones} &
+		\textbf{Grafos} &
+		\textbf{Ejecuciones} \\
+		\hline
+		Número de vértices & 9  & 450  & 1800 \\
+		Densidad           & 27 & 1350 & 5400 \\
+		Parámetro $k$      & 36 & 450  & 7200 \\
+		\hline
+		Total & 72 & 2250 & 14400 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+En total, se planificaron 14400 ejecuciones, distribuidas
+entre las cuatro estrategias evaluadas.
+
+\subsection{Entorno experimental}
+
+La experimentación se llevó a cabo en un mismo equipo
+de cómputo, utilizando condiciones de ejecución comunes
+para las cuatro estrategias, con el propósito de mantener
+la comparabilidad de las mediciones obtenidas.
+
+\subsubsection{Hardware}
+
+Las características principales del equipo utilizado
+durante la experimentación se presentan en la
+Tabla~\ref{tab:hardware}.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Características del hardware utilizado.}
+	\label{tab:hardware}
+	\begin{tabular}{ll}
+		\hline
+		\textbf{Componente} & \textbf{Especificación} \\
+		\hline
+		Procesador & Intel Core i5-13420H \\
+		Memoria RAM instalada & 32 GB \\
+		Memoria RAM reconocida & 31.64 GiB \\
+		
+	\end{tabular}
+\end{table}
+
+Las estrategias fueron ejecutadas utilizando el procesador
+y la memoria principal del equipo, sin emplear mecanismos
+de aceleración mediante la tarjeta gráfica ni ejecución
+paralela de los algoritmos evaluados.
+
+\subsubsection{Software}
+
+La implementación se realizó en el lenguaje de programación
+Python, utilizando un cuaderno Jupyter ejecutado mediante
+Visual Studio Code sobre el sistema operativo Windows.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Características del entorno de software.}
+	\label{tab:software}
+	\begin{tabular}{ll}
+		\hline
+		\textbf{Componente} & \textbf{Especificación} \\
+		\hline
+		Sistema operativo & Windows \\
+		Lenguaje de programación & Python 3.11.6 \\
+		Editor de código & Visual Studio Code \\
+		Entorno de ejecución & Jupyter Notebook \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Durante la implementación y la experimentación se
+utilizaron las siguientes bibliotecas:
+
+\begin{itemize}
+	\item \texttt{itertools}: generación de combinaciones
+	de vértices para la estrategia de fuerza bruta.
+	
+	\item \texttt{random}: generación pseudoaleatoria de
+	las instancias del problema.
+	
+	\item \texttt{time}: medición del tiempo de ejecución.
+	
+	\item \texttt{psutil}: monitoreo de la memoria utilizada
+	por los procesos y de la memoria disponible del sistema.
+	
+	\item \texttt{subprocess}: creación y control de
+	procesos independientes para ejecutar los algoritmos.
+	
+	\item \texttt{cloudpickle}: serialización de funciones,
+	argumentos y resultados para su transferencia entre
+	procesos.
+	
+	\item \texttt{tempfile}: creación de directorios y
+	archivos temporales para el intercambio de información
+	entre procesos.
+	
+	\item \texttt{csv}, \texttt{pathlib} y \texttt{os}:
+	gestión de rutas y almacenamiento persistente de
+	los resultados experimentales.
+	
+	\item \texttt{pandas} y \texttt{numpy}: manejo de datos
+	y apoyo al procesamiento de resultados experimentales.
+	
+	\item \texttt{matplotlib}: generación de gráficas
+	comparativas.
+	
+	\item \texttt{pytest} e \texttt{ipytest}: ejecución
+	de las pruebas de correctitud de los algoritmos.
+\end{itemize}
+
+\subsubsection{Parámetros de ejecución}
+
+Debido a la naturaleza exponencial de las estrategias
+evaluadas, se establecieron mecanismos de control sobre
+el consumo de memoria, con el objetivo de reducir el
+riesgo de agotar los recursos del equipo durante la
+experimentación.
+
+Los parámetros establecidos se presentan en la
+Tabla~\ref{tab:parametros_ejecucion}.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Parámetros de ejecución experimental.}
+	\label{tab:parametros_ejecucion}
+	\begin{tabular}{ll}
+		\hline
+		\textbf{Parámetro} & \textbf{Valor} \\
+		\hline
+		Semilla pseudoaleatoria & 42 \\
+		Grafos por configuración & 50 \\
+		Umbral de memoria por proceso & 26 GiB \\
+		Reserva de memoria del sistema & 6 GiB \\
+		Intervalo de monitoreo & 0.01 segundos \\
+		Límite de tiempo & Sin límite establecido \\
+		Modalidad de ejecución & Secuencial \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Antes de iniciar cada ejecución se verifica que la memoria
+disponible del sistema sea superior a la reserva establecida.
+
+Durante la ejecución, el proceso es supervisado
+periódicamente. Si la memoria residente del proceso
+alcanza el umbral de 26 GiB o la memoria disponible del
+sistema disminuye hasta 6 GiB o menos, se interrumpe
+la ejecución y se registra su estado.
+
+Estos valores corresponden a umbrales de monitoreo y
+no a límites estrictos impuestos por el sistema operativo,
+puesto que el consumo de memoria puede variar entre
+mediciones consecutivas.
+
+No se estableció un límite temporal para la ejecución
+de los algoritmos.
+
+\subsubsection{Reproducibilidad}
+
+Para garantizar la reproducibilidad de las instancias
+se utilizó una semilla pseudoaleatoria fija de valor 42,
+mediante la función \texttt{random.Random()} de Python.
+
+La conservación de la semilla, los parámetros experimentales,
+el número de instancias por configuración y el orden de
+generación permite reconstruir los grafos utilizados
+durante la experimentación.
+
+Adicionalmente, las cuatro estrategias fueron evaluadas
+sobre las mismas instancias de cada configuración,
+utilizando los mismos mecanismos de medición y las
+mismas condiciones de ejecución.
+
+Aunque las instancias pueden reproducirse, los valores
+exactos de tiempo y memoria pueden presentar variaciones
+debido a las características del equipo y a los procesos
+administrados por el sistema operativo.
+
+\section{Análisis y discusión}
+
+Se analizan los resultados de las cuatro estrategias aplicadas al problema del conjunto dominante, considerando el número de vértices, la probabilidad de inclusión de aristas $p$ y el parámetro $k$. Las 14400 ejecuciones registradas finalizaron correctamente y cada combinación de parámetros y estrategia contiene 50 mediciones. Las tablas presentan el promedio y el máximo del tiempo de ejecución y de la memoria pico, expresados en segundos y MiB, respectivamente. Para los experimentos segundo y tercero se presentan los tamaños representativos de cada categoría ($n=15$, $n=22$ y $n=30$), en concordancia con las gráficas. Los demás resultados se conservan en el cuaderno.
+
+\subsection{Influencia del número de vértices}
+
+\subsubsection{Tiempo de ejecución}
+
+La Figura~\ref{fig:exp1_tiempo} y la Tabla~\ref{tab:exp1_tiempo} muestran el efecto de aumentar $n$, manteniendo $p=0.5$ y $k=\lfloor 0.4n\rfloor$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{exp1_tiempo.png}
+	\caption{Influencia del número de vértices en el tiempo de ejecución.}
+	\label{fig:exp1_tiempo}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Experimento 1: tiempo promedio y máximo por estrategia (s).}
+	\label{tab:exp1_tiempo}
+	\resizebox{0.9\linewidth}{!}{%
+		\begin{tabular}{crrrrrrrr}
+			\hline
+			& \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
+			\cline{2-3} \cline{4-5} \cline{6-7} \cline{8-9}
+			$n$ & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} \\
+			\hline
+			10 & 0.000113 & 0.000238 & 0.000031 & 0.000220 & 0.000106 & 0.000319 & 0.000039 & 0.000114 \\
+			12 & 0.000139 & 0.000409 & 0.000026 & 0.000056 & 0.000120 & 0.000456 & 0.000033 & 0.000065 \\
+			15 & 0.000227 & 0.000825 & 0.000034 & 0.000075 & 0.000163 & 0.000640 & 0.000044 & 0.000119 \\
+			18 & 0.000424 & 0.000865 & 0.000032 & 0.000059 & 0.000217 & 0.001059 & 0.000049 & 0.000105 \\
+			20 & 0.000739 & 0.002078 & 0.000047 & 0.000269 & 0.000244 & 0.000658 & 0.000061 & 0.000154 \\
+			22 & 0.000928 & 0.003121 & 0.000047 & 0.000223 & 0.000219 & 0.000739 & 0.000065 & 0.000346 \\
+			25 & 0.001352 & 0.004003 & 0.000038 & 0.000088 & 0.000291 & 0.000970 & 0.000055 & 0.000154 \\
+			27 & 0.001891 & 0.006680 & 0.000053 & 0.000161 & 0.000362 & 0.001239 & 0.000060 & 0.000200 \\
+			30 & 0.002475 & 0.007829 & 0.000043 & 0.000123 & 0.000440 & 0.002835 & 0.000064 & 0.000166 \\
+			\hline
+		\end{tabular}%
+	}
+\end{table}
+
+Fuerza bruta presenta un crecimiento progresivo del tiempo de ejecución: su promedio aumenta de aproximadamente $0.000113$ segundos para $n=10$ a $0.002475$ segundos para $n=30$. La estrategia examina subconjuntos en orden creciente de cardinalidad y, aunque termina al encontrar una solución admisible, el aumento del número de candidatos puede incrementar el costo de la búsqueda.
+
+Backtracking obtiene el menor tiempo promedio en los nueve tamaños evaluados, seguido por memorización. Ambas estrategias descartan alternativas por cardinalidad y dominación redundante y terminan al encontrar una solución admisible. La construcción y consulta de estados almacenados añade un costo a memorización que no siempre se compensa con la reutilización de resultados.
+
+Tabulación presenta un crecimiento moderado en comparación con fuerza bruta. Su tiempo promedio pasa de $0.000106$ a $0.000440$ segundos entre $n=10$ y $n=30$, aproximadamente 4.2 veces. Para los nueve tamaños evaluados, su promedio es inferior al de fuerza bruta. Esto se relaciona con la terminación anticipada, que permite dejar sin procesar parte de la tabla cuando se encuentra una solución de cardinalidad admisible. No obstante, conserva un costo superior al de las estrategias recursivas en este experimento, debido a la inicialización de las estructuras y a las transiciones entre estados.
+
+\subsubsection{Consumo de memoria}
+
+La Figura~\ref{fig:exp1_memoria} y la Tabla~\ref{tab:exp1_memoria} presentan las estadísticas de memoria.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth]{exp1_memoria.png}
+	\caption{Influencia del número de vértices en el consumo de memoria.}
+	\label{fig:exp1_memoria}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Experimento 1: memoria promedio y máxima por estrategia (MiB).}
+	\label{tab:exp1_memoria}
+	\resizebox{0.85\linewidth}{!}{%
+		\begin{tabular}{crrrrrrrr}
+			\hline
+			& \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
+			\cline{2-3} \cline{4-5} \cline{6-7} \cline{8-9}
+			$n$ & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} \\
+			\hline
+			10 & 19.86 & 20.05 & 19.87 & 19.97 & 19.87 & 20.00 & 19.88 & 19.99 \\
+			12 & 19.87 & 20.01 & 19.86 & 19.99 & 19.91 & 20.08 & 19.84 & 20.06 \\
+			15 & 19.86 & 20.00 & 19.87 & 20.02 & 19.93 & 20.08 & 19.88 & 20.09 \\
+			18 & 19.88 & 19.98 & 19.86 & 20.04 & 19.93 & 20.05 & 19.90 & 19.99 \\
+			20 & 19.87 & 20.00 & 19.85 & 20.05 & 19.94 & 20.08 & 19.88 & 20.00 \\
+			22 & 19.89 & 20.06 & 19.87 & 20.01 & 19.92 & 20.11 & 19.89 & 20.03 \\
+			25 & 19.90 & 20.05 & 19.89 & 20.07 & 19.94 & 20.18 & 19.89 & 20.03 \\
+			27 & 19.87 & 20.07 & 19.90 & 20.03 & 19.98 & 20.15 & 19.89 & 20.01 \\
+			30 & 19.89 & 20.02 & 19.88 & 20.01 & 20.02 & 20.46 & 19.89 & 20.01 \\
+			\hline
+		\end{tabular}%
+	}
+\end{table}
+
+Las cuatro estrategias mantienen promedios cercanos a 20 MiB. Para $n=30$, tabulación alcanza una memoria pico promedio de 20.02 MiB y un máximo de 20.46 MiB. Aunque esta estrategia almacena estados y predecesores, la terminación anticipada puede evitar la construcción de una parte considerable de las tablas en grafos de densidad media.
+
+La proximidad de las curvas no implica que las estrategias posean la misma complejidad espacial ni que esta sea constante. La medición corresponde a la memoria del proceso de Python, incluyendo su consumo base, por lo que puede ocultar diferencias pequeñas en el espacio auxiliar utilizado por los algoritmos.
+
+\subsection{Influencia de la densidad del grafo}
+
+\subsubsection{Tiempo de ejecución}
+
+La Figura~\ref{fig:exp2_tiempo} y la Tabla~\ref{tab:exp2_tiempo} permiten comparar las probabilidades de aristas $p=0.1$, $p=0.5$ y $p=0.9$, manteniendo $k=\lfloor 0.4n\rfloor$. Se utiliza una escala logarítmica en las gráficas de tiempo para representar diferencias de varios órdenes de magnitud.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp2_tiempo.png}
+	\caption{Influencia de la densidad en el tiempo de ejecución para los tamaños representativos.}
+	\label{fig:exp2_tiempo}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Experimento 2: tiempo promedio y máximo por estrategia (s).}
+	\label{tab:exp2_tiempo}
+	\resizebox{\linewidth}{!}{%
+		\begin{tabular}{ccrrrrrrrr}
+			\hline
+			&  & \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
+			\cline{3-4} \cline{5-6} \cline{7-8} \cline{9-10}
+			$n$ & $p$ & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} \\
+			\hline
+			15 & 0.1 & 0.034104 & 0.052576 & 0.010697 & 0.019552 & 0.013511 & 0.047425 & 0.015380 & 0.026640 \\
+			15 & 0.5 & 0.000259 & 0.000523 & 0.000040 & 0.000095 & 0.000188 & 0.000904 & 0.000049 & 0.000168 \\
+			15 & 0.9 & 0.000047 & 0.000125 & 0.000030 & 0.000099 & 0.000115 & 0.000889 & 0.000033 & 0.000076 \\
+			\hline
+			22 & 0.1 & 0.868117 & 1.233441 & 0.148060 & 0.309471 & 0.145968 & 0.652540 & 0.234486 & 0.627107 \\
+			22 & 0.5 & 0.000345 & 0.001020 & 0.000018 & 0.000071 & 0.000147 & 0.000808 & 0.000025 & 0.000089 \\
+			22 & 0.9 & 0.000029 & 0.000084 & 0.000015 & 0.000084 & 0.000072 & 0.000945 & 0.000017 & 0.000046 \\
+			\hline
+			30 & 0.1 & 84.735119 & 594.030737 & 0.585746 & 25.568086 & 3.208949 & 32.126095 & 0.975466 & 44.501767 \\
+			30 & 0.5 & 0.000973 & 0.002816 & 0.000021 & 0.000039 & 0.000161 & 0.000403 & 0.000027 & 0.000060 \\
+			30 & 0.9 & 0.000040 & 0.000177 & 0.000012 & 0.000023 & 0.000072 & 0.000218 & 0.000013 & 0.000025 \\
+			\hline
+		\end{tabular}%
+	}
+\end{table}
+
+Los grafos dispersos representan las instancias más exigentes de este experimento. Para $n=30$ y $p=0.1$, fuerza bruta alcanza un tiempo promedio de 84.735119 segundos y un máximo de 594.030737 segundos, cercano a diez minutos. En contraste, backtracking, memorización y tabulación registran promedios de 0.585746, 0.975466 y 3.208949 segundos, respectivamente.
+
+La menor probabilidad de inclusión de aristas puede reducir el tamaño de las vecindades cerradas y aumentar el número de vértices necesarios para dominar el grafo. Esto puede dificultar la obtención de una solución admisible y aumentar la cantidad de alternativas exploradas. En tabulación, conjuntos de dominación diferentes pueden generar una mayor cantidad de estados distintos y reducir las oportunidades de terminar anticipadamente. Estas explicaciones son coherentes con las implementaciones, aunque no se midió directamente el número de estados o candidatos examinados.
+
+Un resultado destacable es que tabulación obtiene el menor tiempo promedio para $p=0.1$ en cuatro tamaños: 20, 22, 25 y 27 vértices. Sin embargo, las diferencias frente a backtracking son pequeñas en algunas configuraciones; para $n=25$, por ejemplo, los promedios son 0.617771 y 0.620425 segundos. Estos resultados descriptivos no permiten afirmar una superioridad estadística sin un análisis adicional. Para $n=30$ y $p=0.1$, backtracking vuelve a presentar el menor promedio.
+
+Al incrementar $p$ a 0.5 o 0.9, los tiempos de las cuatro estrategias disminuyen considerablemente. Para $n=30$, tabulación pasa de 3.208949 segundos en grafos dispersos a $0.000161$ segundos para $p=0.5$ y $0.000072$ segundos para $p=0.9$. El aumento de la densidad facilita que pocos vértices dominen una proporción mayor del grafo, favoreciendo la terminación anticipada.
+
+\subsubsection{Consumo de memoria}
+
+La Figura~\ref{fig:exp2_memoria} y la Tabla~\ref{tab:exp2_memoria} muestran el consumo de memoria pico para los tamaños representativos.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp2_memoria1.png}
+	\caption{Influencia de la densidad en el consumo de memoria para los tamaños representativos.}
+
+\end{figure}
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp2_memoria2.png}
+	\caption{Influencia de la densidad en el consumo de memoria para los tamaños representativos.}
+	\label{fig:exp2_memoria}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Experimento 2: memoria promedio y máxima por estrategia (MiB).}
+	\label{tab:exp2_memoria}
+	
+	\resizebox{0.85\linewidth}{!}{%
+		\begin{tabular}{ccrrrrrrrr}
+			\hline
+			&  & \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
+			\cline{3-4} \cline{5-6} \cline{7-8} \cline{9-10}
+			$n$ & $p$ & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} \\
+			\hline
+			15 & 0.1 & 19.84 & 20.05 & 19.86 & 20.00 & 22.29 & 26.46 & 22.75 & 24.64 \\
+			15 & 0.5 & 19.88 & 20.02 & 19.84 & 20.05 & 19.91 & 20.05 & 19.88 & 20.02 \\
+			15 & 0.9 & 19.87 & 20.00 & 19.87 & 20.01 & 19.90 & 20.05 & 19.90 & 20.02 \\
+			\hline
+			22 & 0.1 & 19.85 & 19.98 & 19.92 & 20.05 & 67.71 & 197.63 & 106.17 & 222.33 \\
+			22 & 0.5 & 19.87 & 19.96 & 19.85 & 19.98 & 19.94 & 20.18 & 19.90 & 20.06 \\
+			22 & 0.9 & 19.88 & 20.03 & 19.88 & 19.98 & 19.93 & 20.07 & 19.90 & 20.06 \\
+			\hline
+			30 & 0.1 & 19.99 & 20.10 & 19.95 & 20.14 & 553.84 & 3797.50 & 230.48 & 8683.60 \\
+			30 & 0.5 & 19.96 & 20.12 & 19.97 & 20.13 & 20.05 & 20.28 & 20.00 & 20.16 \\
+			30 & 0.9 & 19.99 & 20.18 & 20.00 & 20.11 & 20.05 & 20.20 & 19.99 & 20.12 \\
+			\hline
+		\end{tabular}%
+	}
+\end{table}
+
+En grafos de densidad media y alta, las cuatro estrategias mantienen valores cercanos a 20 MiB. Las diferencias más pronunciadas aparecen en grafos dispersos, donde tabulación y memorización almacenan un mayor número de estados en las instancias difíciles.
+
+Para $n=30$ y $p=0.1$, tabulación registra una memoria pico promedio de 553.84 MiB y un máximo de 3797.50 MiB. Memorización presenta un promedio de 230.48 MiB, pero alcanza un máximo de 8683.60 MiB (aproximadamente 8.48 GiB), superior al máximo de tabulación. Por tanto, un promedio menor no garantiza un menor consumo en todas las instancias. En cambio, fuerza bruta y backtracking mantienen sus valores alrededor de 20 MiB incluso en las configuraciones más exigentes.
+
+Esta diferencia es consistente con la necesidad de almacenar estados en las estrategias de programación dinámica. La terminación anticipada reduce potencialmente la cantidad de estados almacenados en tabulación, pero no evita el crecimiento exponencial cuando resulta necesario explorar gran parte de la tabla. En memorización, el almacenamiento de estados fallidos puede representar un costo considerable cuando la búsqueda es extensa.
+
+\subsubsection{Comportamiento inesperado}
+
+La Tabla~\ref{tab:comportamiento_inesperado} recoge un comportamiento que no se aprecia directamente en las gráficas seleccionadas, pues incluye $n=27$.
+
+\begin{table}[H]
+	\centering
+	\caption{Variación del tiempo promedio para $p=0.1$ (s).}
+	\label{tab:comportamiento_inesperado}
+	\begin{tabular}{ccrr}
+		\hline
+		$n$ & $k$ & Backtracking & Memorización \\
+		\hline
+		27 & 10 & 2.419268 & 4.337069 \\
+		30 & 12 & 0.585746 & 0.975466 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+Al pasar de 27 a 30 vértices con $p=0.1$, el tiempo promedio de backtracking disminuye de 2.419268 a 0.585746 segundos, mientras que el de memorización disminuye de 4.337069 a 0.975466 segundos. Este comportamiento también se observó en la experimentación anterior.
+
+Una explicación posible es que el límite de cardinalidad pasa de $k=10$ a $k=12$, lo que puede favorecer la obtención de una solución antes de agotar las alternativas. También pueden intervenir las diferencias estructurales entre los grafos de ambos tamaños. No es posible atribuir la disminución exclusivamente a $k$, pues los dos parámetros cambian simultáneamente y no se registró el número de estados explorados. El resultado no contradice la complejidad teórica del peor caso, que no exige que los tiempos promedio de grupos de instancias diferentes crezcan monótonamente.
+
+\subsection{Influencia del parámetro $k$}
+
+\subsubsection{Tiempo de ejecución}
+
+La Figura~\ref{fig:exp3_tiempo} y la Tabla~\ref{tab:exp3_tiempo} presentan las mediciones sobre los mismos grafos de densidad media ($p=0.5$), variando el límite de cardinalidad según las proporciones 0.2, 0.4, 0.6 y 0.8 de $n$.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp3_tiempo1.png}
+	\caption{Influencia del parámetro $k$ en el tiempo de ejecución.}
+
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp3_tiempo2.png}
+	\caption{Influencia del parámetro $k$ en el tiempo de ejecución.}
+	\label{fig:exp3_tiempo}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Experimento 3: tiempo promedio y máximo por estrategia (s).}
+	\label{tab:exp3_tiempo}
+	\resizebox{0.9\linewidth}{!}{%
+		\begin{tabular}{ccrrrrrrrr}
+			\hline
+			&  & \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
+			\cline{3-4} \cline{5-6} \cline{7-8} \cline{9-10}
+			$n$ & $k$ & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} \\
+			\hline
+			15 & 3 & 0.000098 & 0.000473 & 0.000026 & 0.000196 & 0.000106 & 0.001198 & 0.000038 & 0.000394 \\
+			15 & 6 & 0.000097 & 0.000401 & 0.000016 & 0.000041 & 0.000072 & 0.000245 & 0.000020 & 0.000037 \\
+			15 & 9 & 0.000097 & 0.000432 & 0.000015 & 0.000030 & 0.000073 & 0.000247 & 0.000018 & 0.000031 \\
+			15 & 12 & 0.000095 & 0.000411 & 0.000015 & 0.000023 & 0.000074 & 0.000254 & 0.000018 & 0.000032 \\
+			\hline
+			22 & 4 & 0.000328 & 0.001156 & 0.000025 & 0.000079 & 0.000097 & 0.000345 & 0.000032 & 0.000107 \\
+			22 & 8 & 0.000332 & 0.001260 & 0.000020 & 0.000055 & 0.000093 & 0.000368 & 0.000027 & 0.000085 \\
+			22 & 13 & 0.000334 & 0.001130 & 0.000018 & 0.000059 & 0.000101 & 0.000437 & 0.000025 & 0.000063 \\
+			22 & 17 & 0.000361 & 0.001441 & 0.000018 & 0.000046 & 0.000091 & 0.000315 & 0.000025 & 0.000062 \\
+			\hline
+			30 & 6 & 0.001053 & 0.002484 & 0.000023 & 0.000062 & 0.000205 & 0.001297 & 0.000033 & 0.000177 \\
+			30 & 12 & 0.001030 & 0.002622 & 0.000022 & 0.000059 & 0.000209 & 0.001135 & 0.000032 & 0.000074 \\
+			30 & 18 & 0.001086 & 0.002853 & 0.000021 & 0.000037 & 0.000225 & 0.001392 & 0.000034 & 0.000104 \\
+			30 & 24 & 0.001087 & 0.002476 & 0.000020 & 0.000040 & 0.000201 & 0.001017 & 0.000029 & 0.000080 \\
+			\hline
+		\end{tabular}%
+	}
+\end{table}
+
+Fuerza bruta presenta tiempos promedio relativamente estables para los tamaños representativos. Cuando el conjunto dominante mínimo se encuentra dentro del límite más pequeño considerado, aumentar $k$ no modifica los candidatos que se examinan antes de encontrarlo. Backtracking y memorización muestran una reducción del tiempo promedio al pasar de restricciones pequeñas a otras mayores, particularmente para $n=15$, donde $k=3$ resulta más restrictivo que $k=6$.
+
+En tabulación, a diferencia de la implementación anterior, $k$ interviene en la condición de terminación. Una restricción más exigente puede obligar a continuar el llenado incluso después de encontrar un estado que domina todo el grafo, si su costo supera $k$. En cambio, aumentar $k$ puede permitir aceptar una solución en una etapa anterior. Para un mismo grafo y un orden de recorrido fijo, aumentar $k$ no puede retrasar la primera detección de una solución admisible, aunque los tiempos medidos no necesariamente disminuyan de forma monótona.
+
+Para $n=15$, el promedio de tabulación pasa de $0.000106$ segundos con $k=3$ a $0.000072$ segundos con $k=6$, y permanece próximo a este último valor al aumentar $k$. Un comportamiento semejante se observa en los tamaños menores no incluidos en la tabla: para $n=12$, el promedio pasa de $0.000169$ segundos con $k=2$ a $0.000051$ segundos con $k=4$. Para $n=30$, en cambio, los promedios se mantienen entre $0.000201$ y $0.000225$ segundos para los cuatro valores de $k$. Es posible que, en grafos de densidad media y con límites suficientemente amplios, las soluciones se encuentren en etapas similares del llenado. Las pequeñas variaciones temporales también pueden estar influidas por el ruido de medición.
+
+\newpage
+\subsubsection{Consumo de memoria}
+
+La Figura~\ref{fig:exp3_memoria} y la Tabla~\ref{tab:exp3_memoria} muestran el consumo de memoria para las restricciones evaluadas.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{exp3_memoria.png}
+	\caption{Influencia del parámetro $k$ en el consumo de memoria.}
+	\label{fig:exp3_memoria}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Experimento 3: memoria promedio y máxima por estrategia (MiB).}
+	\label{tab:exp3_memoria}
+	\resizebox{0.80\linewidth}{!}{%
+		\begin{tabular}{ccrrrrrrrr}
+			\hline
+			&  & \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
+			\cline{3-4} \cline{5-6} \cline{7-8} \cline{9-10}
+			$n$ & $k$ & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} & \textbf{Prom.} & \textbf{Máx.} \\
+			\hline
+			15 & 3 & 19.94 & 20.08 & 19.97 & 20.10 & 20.03 & 20.51 & 19.94 & 20.16 \\
+			15 & 6 & 19.97 & 20.11 & 19.94 & 20.12 & 20.01 & 20.16 & 19.98 & 20.09 \\
+			15 & 9 & 19.95 & 20.13 & 19.95 & 20.06 & 19.95 & 20.12 & 19.93 & 20.07 \\
+			15 & 12 & 19.97 & 20.10 & 19.94 & 20.09 & 19.99 & 20.23 & 19.93 & 20.09 \\
+			\hline
+			22 & 4 & 19.94 & 20.10 & 19.98 & 20.09 & 20.02 & 20.18 & 19.96 & 20.18 \\
+			22 & 8 & 19.96 & 20.07 & 19.95 & 20.09 & 20.01 & 20.16 & 19.98 & 20.09 \\
+			22 & 13 & 19.94 & 20.14 & 19.95 & 20.09 & 19.99 & 20.12 & 19.98 & 20.07 \\
+			22 & 17 & 19.95 & 20.10 & 19.94 & 20.08 & 19.99 & 20.16 & 19.97 & 20.09 \\
+			\hline
+			30 & 6 & 19.97 & 20.10 & 19.95 & 20.11 & 20.09 & 20.63 & 19.99 & 20.14 \\
+			30 & 12 & 19.97 & 20.15 & 19.97 & 20.09 & 20.08 & 20.64 & 19.97 & 20.12 \\
+			30 & 18 & 19.97 & 20.09 & 19.96 & 20.10 & 20.10 & 20.62 & 19.96 & 20.09 \\
+			30 & 24 & 19.97 & 20.11 & 19.96 & 20.10 & 20.10 & 20.56 & 19.97 & 20.09 \\
+			\hline
+		\end{tabular}%
+	}
+\end{table}
+
+Las cuatro estrategias mantienen valores de memoria pico promedio cercanos a 20 MiB. Para $n=30$, tabulación registra promedios entre 20.08 y 20.10 MiB y máximos inferiores a 21 MiB.
+
+Aunque la condición de terminación de tabulación depende de $k$, las diferencias de memoria observadas son pequeñas en las configuraciones evaluadas. Esto no implica que se generen exactamente los mismos estados para todos los límites de cardinalidad. El efecto de la terminación anticipada sobre la memoria puede quedar parcialmente oculto por el consumo base del proceso y por la relativa facilidad de las instancias. Esta interpretación se limita a $p=0.5$ y no permite establecer que $k$ tenga poca influencia en grafos dispersos o con restricciones más exigentes.
+
+\subsection{Impacto de la terminación anticipada en tabulación}
+
+Para evaluar el efecto de la modificación, se compararon las salidas de la ejecución anterior, que completaba todas las filas de la tabla, con las de la ejecución actual. Se mantuvieron los tamaños, las probabilidades de aristas, la semilla de generación, los límites de cardinalidad y las demás estrategias. Los identificadores de las instancias y las configuraciones coinciden en ambas ejecuciones.
+
+En el primer experimento, para $n=30$, el tiempo promedio de tabulación disminuye de $0.044596$ a $0.000440$ segundos, lo que representa un factor de aceleración aproximado de 101.25. La memoria pico promedio pasa de 33.48 a 20.02 MiB, una reducción de aproximadamente el 40.2\%.
+
+En el segundo experimento, para $n=30$ y $p=0.1$, el tiempo promedio disminuye de 12.157294 a 3.208949 segundos, alrededor de 3.79 veces, mientras que la memoria promedio se reduce de 2244.58 a 553.84 MiB (75.3\%). Para $p=0.5$, la aceleración observada es de aproximadamente 284.65 veces y para $p=0.9$, de 16.62 veces. La reducción de memoria resulta menos pronunciada en los grafos densos, donde la versión anterior ya presentaba valores cercanos al consumo base del proceso.
+
+En el tercer experimento, para $n=30$ y $k=12$, el promedio disminuye de $0.048144$ a $0.000209$ segundos. En conjunto, se registra un menor tiempo promedio de tabulación en 67 de las 72 configuraciones y una menor memoria pico promedio en 61 de ellas. El tiempo acumulado de las 3600 ejecuciones de esta estrategia pasa de 869.10 a 315.20 segundos, una reducción del 63.7\%. Esta suma corresponde exclusivamente a los tiempos medidos de los algoritmos, no al tiempo total de las sesiones.
+
+La mejora no es uniforme: en cinco configuraciones del segundo experimento el promedio de tabulación aumenta, cuatro de ellas con $p=0.1$. Además, los tiempos de estrategias que no fueron modificadas también cambian entre las dos sesiones. Por ejemplo, para $n=30$ y $p=0.1$, fuerza bruta pasa de 58.905827 a 84.735119 segundos. El tiempo total de las tres sesiones aumenta de 7054.35 a 9528.76 segundos, pese a la mejora de tabulación. Por ello, los factores de aceleración corresponden a comparaciones observadas entre sesiones y no aíslan completamente el efecto causal de la optimización respecto de las variaciones del entorno.
+
+\subsection{Contraste con la complejidad teórica}
+
+El crecimiento de fuerza bruta en grafos grandes y dispersos es compatible con el costo combinatorio de enumerar subconjuntos. Backtracking también presenta una complejidad temporal exponencial en el peor caso, pero las podas y la terminación anticipada pueden reducir considerablemente la exploración efectiva. Memorización añade el costo de construir, consultar y almacenar estados; su ventaja depende de cuánto trabajo repetido consiga evitar.
+
+En tabulación, las cotas de complejidad temporal y espacial del peor caso se mantienen en $O(n2^n)$ bajo los supuestos establecidos en su análisis teórico. Si la solución se encuentra en la etapa $r$, con $r\leq n$, las cotas en función de dicha etapa son $O(n+m+n2^r)$ para tiempo y espacio. La reducción observada en las instancias de densidad media y alta es consistente con esta posibilidad, aunque no se registraron las etapas efectivas de terminación.
+
+En la nueva implementación, tabulación, backtracking y memorización retornan una solución admisible sin garantizar necesariamente su cardinalidad mínima. Fuerza bruta, para los valores $k<n$ evaluados, examina los candidatos en orden creciente de cardinalidad y retorna un conjunto dominante mínimo cuando existe una solución. Esta diferencia es relevante al comparar el trabajo realizado por las estrategias, aunque todas resuelven el mismo problema de decisión.
+
+Backtracking obtiene el menor tiempo promedio en 67 de las 72 configuraciones, tabulación en cuatro y memorización en una. En la experimentación anterior, backtracking obtenía el menor promedio en 71 configuraciones y memorización en una. Estos resultados muestran que la elección de la implementación puede modificar el rendimiento práctico sin cambiar las cotas asintóticas del peor caso. No constituyen una demostración de dichas cotas ni permiten establecer una estrategia universalmente superior.
+
+\subsection{Variabilidad entre instancias}
+
+La Tabla~\ref{tab:variabilidad_tiempo} presenta estadísticas adicionales para $n=30$ y $p=0.1$, calculadas sobre las 50 mediciones de cada estrategia.
+
+\begin{table}[H]
+	\centering
+	\caption{Variabilidad del tiempo de ejecución para $n=30$ y $p=0.1$ (s).}
+	\label{tab:variabilidad_tiempo}
+	\begin{tabular}{lrrr}
+		\hline
+		Estrategia & Media & Mediana & Desv. estándar \\
+		\hline
+		Fuerza bruta & 84.735119 & 39.934030 & 112.277063 \\
+		Backtracking & 0.585746 & 0.001136 & 3.609722 \\
+		Tabulación & 3.208949 & 0.998255 & 5.787909 \\
+		Memorización & 0.975466 & 0.002299 & 6.286384 \\
+		\hline
+	\end{tabular}
+\end{table}
+
+En backtracking y memorización, las medianas son del orden de milisegundos, mientras que las medias y desviaciones estándar son considerablemente mayores. Esto indica que una parte importante de las instancias se resuelve rápidamente, pero algunas ejecuciones costosas elevan el promedio. Fuerza bruta también presenta una diferencia pronunciada entre la media y la mediana, además de la mayor desviación estándar absoluta. Tabulación registra una mediana de aproximadamente 0.998 segundos y una media de 3.209 segundos, lo que evidencia una variabilidad importante incluso con la terminación anticipada.
+
+La dificultad de las instancias no queda determinada únicamente por el número de vértices y la probabilidad de aristas. La distribución de grados, los vértices aislados, las componentes conexas y la cardinalidad mínima del conjunto dominante pueden influir en el espacio de búsqueda. La media, la mediana, la desviación estándar y los valores extremos ofrecen perspectivas complementarias del rendimiento.
+
+\subsection{Limitaciones y posibles fuentes de sesgo}
+
+\begin{itemize}
+	\item \textbf{Tamaño y modelo de generación:} se estudiaron grafos de 10 a 30 vértices, generados mediante el modelo $G(n,p)$ de Erdős--Rényi. No es posible extrapolar directamente los resultados a grafos mucho mayores o a otras familias estructurales.
+	\item \textbf{Medición de memoria:} el consumo registrado incluye la memoria base del proceso de Python, no exclusivamente la memoria auxiliar del algoritmo.
+	\item \textbf{Ruido de medición:} la planificación de procesos, otros programas y las variaciones de frecuencia del procesador pueden influir en los tiempos, especialmente cuando son del orden de microsegundos. Las diferencias entre las dos sesiones en estrategias no modificadas evidencian la necesidad de interpretar con cautela los factores de aceleración.
+	\item \textbf{Dependencia entre parámetros:} en los dos primeros experimentos, el valor absoluto de $k$ aumenta junto con $n$. Por ello, no se aísla completamente la influencia de ambos parámetros.
+	\item \textbf{Restricciones de cardinalidad:} los valores de $k$ del tercer experimento pueden resultar poco restrictivos en grafos de densidad media. No se evalúa conjuntamente la variación de $p$ y de la proporción de $k$.
+	\item \textbf{Orden y repeticiones:} los algoritmos se ejecutaron secuencialmente en un orden fijo, una vez por combinación de grafo, estrategia y $k$ dentro de cada experimento. Las 50 instancias por configuración permiten observar variabilidad entre grafos, pero no separar por completo dicha variabilidad del ruido de medición. Tampoco se realizó una prueba estadística para establecer la significancia de las diferencias observadas.
+	\item \textbf{Métricas internas:} no se registraron directamente las llamadas recursivas, las podas, los subconjuntos examinados, los estados almacenados ni la etapa de terminación de tabulación; las explicaciones del rendimiento son interpretaciones fundamentadas en el código.
+\end{itemize}
+\end{document}
+
