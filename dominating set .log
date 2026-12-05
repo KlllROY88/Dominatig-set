@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.11.30)  4 DEC 2026 00:30
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.11.30)  5 DEC 2026 11:25
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -860,85 +860,85 @@ File: ts1lmr.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
 ts/enc/dvips/lm/lm-mathsy.enc}{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-ts1.
 enc}]
 LaTeX Font Info:    Trying to load font information for T1+lmtt on input line 2
-57.
+66.
 
 (/usr/share/texmf-dist/tex/latex/lm/t1lmtt.fd
 File: t1lmtt.fd 2015/05/01 v1.6.1 Font defs for Latin Modern
-) [2{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}] [3]
+) [2{/usr/share/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc}]
 Package hyperref Info: bookmark level for unknown algorithm defaults to 0 on in
-put line 429.
+put line 418.
 Package microtype Info: Character `029' is missing
 (microtype)             in font `T1/lmr/m/sc/10'.
 (microtype)             Ignoring protrusion settings for this character.
- [4] [5] [6]
+ [3] [4] [5]
 LaTeX Font Info:    External font `lmex10' loaded for size
-(Font)              <9> on input line 718.
- [7] [8] [9] [10] [11] [12] [13]
+(Font)              <9> on input line 707.
+ [6] [7] [8] [9] [10] [11] [12] [13]
 [14] [15]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1772.
+(hyperref)                removing `math shift' on input line 1761.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 1772.
+(hyperref)                removing `math shift' on input line 1761.
 
 [16] [17] [18] [19]
-<pruebas/exp1_tiempo.png, id=204, 1076.823pt x 357.7365pt>
+<pruebas/exp1_tiempo.png, id=205, 1076.823pt x 357.7365pt>
 File: pruebas/exp1_tiempo.png Graphic file (type png)
 <use pruebas/exp1_tiempo.png>
-Package pdftex.def Info: pruebas/exp1_tiempo.png  used on input line 2110.
+Package pdftex.def Info: pruebas/exp1_tiempo.png  used on input line 2099.
 (pdftex.def)             Requested size: 483.69687pt x 160.69061pt.
  [20 <./pruebas/exp1_tiempo.png>]
-<pruebas/exp1_memoria.png, id=219, 1076.823pt x 357.7365pt>
+<pruebas/exp1_memoria.png, id=220, 1076.823pt x 357.7365pt>
 File: pruebas/exp1_memoria.png Graphic file (type png)
 <use pruebas/exp1_memoria.png>
-Package pdftex.def Info: pruebas/exp1_memoria.png  used on input line 2152.
+Package pdftex.def Info: pruebas/exp1_memoria.png  used on input line 2141.
 (pdftex.def)             Requested size: 483.69687pt x 160.69061pt.
  [21 <./pruebas/exp1_memoria.png>]
-<pruebas/exp2_tiempo.png, id=230, 1004.553pt x 995.1579pt>
+<pruebas/exp2_tiempo.png, id=231, 1004.553pt x 995.1579pt>
 File: pruebas/exp2_tiempo.png Graphic file (type png)
 <use pruebas/exp2_tiempo.png>
-Package pdftex.def Info: pruebas/exp2_tiempo.png  used on input line 2194.
+Package pdftex.def Info: pruebas/exp2_tiempo.png  used on input line 2183.
 (pdftex.def)             Requested size: 483.69746pt x 479.17368pt.
  [22 <./pruebas/exp2_tiempo.png>]
-<pruebas/exp2_memoria1.png, id=242, 1045.65656pt x 352.31625pt>
+<pruebas/exp2_memoria1.png, id=243, 1045.65656pt x 352.31625pt>
 File: pruebas/exp2_memoria1.png Graphic file (type png)
 <use pruebas/exp2_memoria1.png>
-Package pdftex.def Info: pruebas/exp2_memoria1.png  used on input line 2240.
+Package pdftex.def Info: pruebas/exp2_memoria1.png  used on input line 2229.
 (pdftex.def)             Requested size: 483.70432pt x 162.97597pt.
-<pruebas/exp2_memoria2.png, id=243, 1048.66782pt x 680.5425pt>
+<pruebas/exp2_memoria2.png, id=244, 1048.66782pt x 680.5425pt>
 File: pruebas/exp2_memoria2.png Graphic file (type png)
 <use pruebas/exp2_memoria2.png>
-Package pdftex.def Info: pruebas/exp2_memoria2.png  used on input line 2247.
+Package pdftex.def Info: pruebas/exp2_memoria2.png  used on input line 2234.
 (pdftex.def)             Requested size: 483.68916pt x 313.89447pt.
  [23 <./pruebas/exp2_memoria1.png (PNG copy)>] [24 <./pruebas/exp2_memoria2.png
  (PNG copy)>]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2308.
+(hyperref)                removing `math shift' on input line 2294.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 2308.
+(hyperref)                removing `math shift' on input line 2294.
 
 <pruebas/exp3_tiempo1.png, id=259, 1043.39813pt x 694.09312pt>
 File: pruebas/exp3_tiempo1.png Graphic file (type png)
 <use pruebas/exp3_tiempo1.png>
-Package pdftex.def Info: pruebas/exp3_tiempo1.png  used on input line 2316.
+Package pdftex.def Info: pruebas/exp3_tiempo1.png  used on input line 2302.
 (pdftex.def)             Requested size: 483.69447pt x 321.765pt.
 <pruebas/exp3_tiempo2.png, id=260, 1047.16219pt x 343.2825pt>
 File: pruebas/exp3_tiempo2.png Graphic file (type png)
 <use pruebas/exp3_tiempo2.png>
-Package pdftex.def Info: pruebas/exp3_tiempo2.png  used on input line 2322.
+Package pdftex.def Info: pruebas/exp3_tiempo2.png  used on input line 2308.
 (pdftex.def)             Requested size: 483.69775pt x 158.56662pt.
 [25 <./pruebas/exp3_tiempo1.png (PNG copy)>] [26 <./pruebas/exp3_tiempo2.png (P
 NG copy)>]
-<pruebas/exp3_memoria.png, id=281, 1004.553pt x 995.1579pt>
+<pruebas/exp3_memoria.png, id=280, 1004.553pt x 995.1579pt>
 File: pruebas/exp3_memoria.png Graphic file (type png)
 <use pruebas/exp3_memoria.png>
-Package pdftex.def Info: pruebas/exp3_memoria.png  used on input line 2370.
-(pdftex.def)             Requested size: 442.89372pt x 438.75156pt.
+Package pdftex.def Info: pruebas/exp3_memoria.png  used on input line 2357.
+(pdftex.def)             Requested size: 483.69746pt x 479.17368pt.
  [27 <./pruebas/exp3_memoria.png>] [28] [29] (./dominating set .aux)
  ***********
 LaTeX2e <2025-11-01>
@@ -946,11 +946,11 @@ L3 programming layer <2026-01-19>
  ***********
  ) 
 Here is how much of TeX's memory you used:
- 25498 strings out of 469453
- 462167 string characters out of 5469036
- 895330 words of memory out of 5000000
- 53357 multiletter control sequences out of 15000+600000
- 712801 words of font info for 203 fonts, out of 8000000 for 9000
+ 25493 strings out of 469453
+ 462122 string characters out of 5469036
+ 896330 words of memory out of 5000000
+ 53356 multiletter control sequences out of 15000+600000
+ 712718 words of font info for 202 fonts, out of 8000000 for 9000
  40 hyphenation exceptions out of 8191
  84i,10n,94p,1014b,854s stack positions out of 10000i,1000n,20000p,200000b,200000s
 </usr/share/texmf-dist/fonts/type1/public/lm/lmbx10.pfb></usr/share/texmf-dis
@@ -970,10 +970,10 @@ type1/public/lm/lmsy5.pfb></usr/share/texmf-dist/fonts/type1/public/lm/lmsy7.pf
 b></usr/share/texmf-dist/fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf-dist
 /fonts/type1/public/lm/lmtt10.pfb></usr/share/texmf-dist/fonts/type1/public/ams
 fonts/symbols/msbm10.pfb>
-Output written on "dominating set .pdf" (29 pages, 1504318 bytes).
+Output written on "dominating set .pdf" (29 pages, 1501827 bytes).
 PDF statistics:
- 663 PDF objects out of 1000 (max. 8388607)
- 564 compressed objects within 6 object streams
- 143 named destinations out of 1000 (max. 500000)
- 47733 words of extra memory for PDF output out of 51595 (max. 10000000)
+ 658 PDF objects out of 1000 (max. 8388607)
+ 559 compressed objects within 6 object streams
+ 141 named destinations out of 1000 (max. 500000)
+ 47725 words of extra memory for PDF output out of 51595 (max. 10000000)
 

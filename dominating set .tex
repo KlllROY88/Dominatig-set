@@ -217,19 +217,12 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	la comparación experimental.
 	
 	
-	\subsection{Vecindad cerrada de un vértice}
+	\subsection{Vecindad cerrada y conjunto de dominancia de un vertice}
 	
-	Sea $G=(V,E)$ un grafo no dirigido. Se define la vecindad 
-	abierta de un vértice $v\in V$ como el conjunto de todos 
-	los vértices adyacentes a este:
-	\[
-	N(v)=\{u\in V:\{u,v\}\in E\}.
-	\]
-	
-	Por otro lado, la vecindad cerrada de un vértice corresponde 
+	La vecindad cerrada de un vértice corresponde 
 	al conjunto de sus vecinos incluyendo al propio vértice:
 	\[
-	N[v]=N(v)\cup\{v\}.
+	N[v]=N(v)\cup\{v\}, \qquad \text{donde} \qquad N(v)=\{u\in V:\{u,v\}\in E\}.
 	\]
 	
 	Este concepto será utilizado para determinar qué vértices 
@@ -238,17 +231,33 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	identificar los vértices dominados mediante la unión de 
 	las vecindades cerradas de los vértices seleccionados.
 	
-	Por lo tanto, un subconjunto $S\subseteq V$ es un conjunto 
-	dominante si satisface la siguiente condición:
+	Luego, para determinar si un subconjunto $S \subseteq V$ es un conjunto dominante, se define $D$ como:
 	\[
-	\bigcup_{v\in S}N[v]=V.
+	D=\bigcup_{v\in S}N[v]
 	\]
-	Para un grafo cualquiera con $E=\{\{1,2\},\{2,3\}\}$ se tiene.
+	Asi, el conjunto $S$ sera dominante si se cumple que $D = V$.
+
+	\paragraph{Ejemplo.}
+	
+	Considérese el grafo $V=\{1,2,3,4,5\}$ y $E=\{\{1,2\},\{2,3\},\{3,4\},\{4,5\}\}. $
+	Si se selecciona el conjunto $S=\{2,4\}$,
+	sus vecindades cerradas son:
 	\[
-	N(2)=\{1,3\} \text{(vecindad abierta)}
+	N[2]=\{1,2,3\},
 	\qquad
-	N[2]=\{1,2,3\} \text{(vecindad cerrada)}
+	N[4]=\{3,4,5\}.
 	\]
+	
+	Por lo tanto, el conjunto de vértices dominados es:
+	\[
+	D=N[2]\cup N[4]
+	=\{1,2,3,4,5\}=V.
+	\]
+	
+	Como $D=V$, el conjunto $S=\{2,4\}$ es
+	un conjunto dominante del grafo.
+	
+	\subsubsection{Funcion de dominancia}
 	
 	Utilizando la representación del grafo mediante un 
 	diccionario de conjuntos en Python, se implementa la 
@@ -256,12 +265,25 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	
 	\begin{verbatim}
 		def vecindad_cerrada(G, v):
-		return G[v] | {v}
+			return G[v] | {v}
 	\end{verbatim}
 	
-	La función realiza la unión entre el conjunto de vértices 
-	adyacentes a $v$ y el conjunto que contiene al propio 
-	vértice. Esta operación no modifica el grafo original.
+	
+	\begin{verbatim}
+		def es_dominante(G, S):
+			dominados = set()
+		
+			for v in S:
+				dominados.update(vecindad_cerrada(G, v))
+		
+			return dominados == set(G.keys())
+	\end{verbatim}
+	
+	
+	Esta función permitirá verificar si los conjuntos candidatos
+	generados durante la ejecución de los algoritmos cumplen
+	la condición de dominación.
+	
 	
 	\subsubsection{Complejidad computacional}
 	
@@ -273,39 +295,6 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	En el peor caso, cuando el vértice es adyacente a todos 
 	los demás vértices del grafo, ambas complejidades 
 	corresponden a $O(n)$.
-	
-	\subsection{Verificación de un conjunto dominante}
-	
-	Para determinar si un subconjunto de vértices $S\subseteq V$
-	es un conjunto dominante, se define el conjunto $D$ como
-	la unión de las vecindades cerradas de los vértices
-	pertenecientes a $S$:
-	\[
-	D=\bigcup_{v\in S}N[v].
-	\]
-	
-	El conjunto $S$ será dominante de $G$ si se cumple que:
-	\[
-	D=V.
-	\]
-	
-	Para realizar esta verificación se implementa la siguiente
-	función reutilizando la función de vecindad
-	cerrada definida anteriormente:
-	
-	\begin{verbatim}
-		def es_dominante(G, S):
-		dominados = set()
-		
-		for v in S:
-		dominados.update(vecindad_cerrada(G, v))
-		
-		return dominados == set(G.keys())
-	\end{verbatim}
-	
-	Esta función permitirá verificar si los conjuntos candidatos
-	generados durante la ejecución de los algoritmos cumplen
-	la condición de dominación.
 	
 	\subsubsection{Complejidad computacional}
 	
@@ -1576,7 +1565,7 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	continuar con la evaluación experimental del rendimiento
 	de las estrategias.
 	
-	\section{Diseño Experimental}
+\section{Diseño Experimental}
 \subsection{Métricas de evaluación}
 
 Para evaluar el rendimiento de las cuatro estrategias
@@ -2116,7 +2105,7 @@ La Figura~\ref{fig:exp1_tiempo} y la Tabla~\ref{tab:exp1_tiempo} muestran el efe
 	\centering
 	\caption{Experimento 1: tiempo promedio y máximo por estrategia (s).}
 	\label{tab:exp1_tiempo}
-	\resizebox{0.9\linewidth}{!}{%
+	\resizebox{0.85\linewidth}{!}{%
 		\begin{tabular}{crrrrrrrr}
 			\hline
 			& \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
@@ -2200,7 +2189,7 @@ La Figura~\ref{fig:exp2_tiempo} y la Tabla~\ref{tab:exp2_tiempo} permiten compar
 	\centering
 	\caption{Experimento 2: tiempo promedio y máximo por estrategia (s).}
 	\label{tab:exp2_tiempo}
-	\resizebox{\linewidth}{!}{%
+	\resizebox{0.9\linewidth}{!}{%
 		\begin{tabular}{ccrrrrrrrr}
 			\hline
 			&  & \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
@@ -2238,8 +2227,6 @@ La Figura~\ref{fig:exp2_memoria} y la Tabla~\ref{tab:exp2_memoria} muestran el c
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp2_memoria1.png}
-	\caption{Influencia de la densidad en el consumo de memoria para los tamaños representativos.}
-
 \end{figure}
 
 \begin{figure}[H]
@@ -2253,7 +2240,6 @@ La Figura~\ref{fig:exp2_memoria} y la Tabla~\ref{tab:exp2_memoria} muestran el c
 	\centering
 	\caption{Experimento 2: memoria promedio y máxima por estrategia (MiB).}
 	\label{tab:exp2_memoria}
-	
 	\resizebox{0.85\linewidth}{!}{%
 		\begin{tabular}{ccrrrrrrrr}
 			\hline
@@ -2314,9 +2300,9 @@ La Figura~\ref{fig:exp3_tiempo} y la Tabla~\ref{tab:exp3_tiempo} presentan las m
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp3_tiempo1.png}
-	\caption{Influencia del parámetro $k$ en el tiempo de ejecución.}
-
+	
 \end{figure}
+
 \begin{figure}[H]
 	\centering
 	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp3_tiempo2.png}
@@ -2324,11 +2310,12 @@ La Figura~\ref{fig:exp3_tiempo} y la Tabla~\ref{tab:exp3_tiempo} presentan las m
 	\label{fig:exp3_tiempo}
 \end{figure}
 
+
 \begin{table}[H]
 	\centering
 	\caption{Experimento 3: tiempo promedio y máximo por estrategia (s).}
 	\label{tab:exp3_tiempo}
-	\resizebox{0.9\linewidth}{!}{%
+	\resizebox{0.85\linewidth}{!}{%
 		\begin{tabular}{ccrrrrrrrr}
 			\hline
 			&  & \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
@@ -2367,7 +2354,7 @@ La Figura~\ref{fig:exp3_memoria} y la Tabla~\ref{tab:exp3_memoria} muestran el c
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\linewidth,height=0.60\textheight,keepaspectratio]{exp3_memoria.png}
+	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp3_memoria.png}
 	\caption{Influencia del parámetro $k$ en el consumo de memoria.}
 	\label{fig:exp3_memoria}
 \end{figure}
@@ -2376,7 +2363,7 @@ La Figura~\ref{fig:exp3_memoria} y la Tabla~\ref{tab:exp3_memoria} muestran el c
 	\centering
 	\caption{Experimento 3: memoria promedio y máxima por estrategia (MiB).}
 	\label{tab:exp3_memoria}
-	\resizebox{0.80\linewidth}{!}{%
+	\resizebox{0.85\linewidth}{!}{%
 		\begin{tabular}{ccrrrrrrrr}
 			\hline
 			&  & \multicolumn{2}{c}{\textbf{Fuerza bruta}} & \multicolumn{2}{c}{\textbf{Backtracking}} & \multicolumn{2}{c}{\textbf{Tabulación}} & \multicolumn{2}{c}{\textbf{Memorización}} \\
@@ -2406,17 +2393,6 @@ Las cuatro estrategias mantienen valores de memoria pico promedio cercanos a 20 
 
 Aunque la condición de terminación de tabulación depende de $k$, las diferencias de memoria observadas son pequeñas en las configuraciones evaluadas. Esto no implica que se generen exactamente los mismos estados para todos los límites de cardinalidad. El efecto de la terminación anticipada sobre la memoria puede quedar parcialmente oculto por el consumo base del proceso y por la relativa facilidad de las instancias. Esta interpretación se limita a $p=0.5$ y no permite establecer que $k$ tenga poca influencia en grafos dispersos o con restricciones más exigentes.
 
-\subsection{Impacto de la terminación anticipada en tabulación}
-
-Para evaluar el efecto de la modificación, se compararon las salidas de la ejecución anterior, que completaba todas las filas de la tabla, con las de la ejecución actual. Se mantuvieron los tamaños, las probabilidades de aristas, la semilla de generación, los límites de cardinalidad y las demás estrategias. Los identificadores de las instancias y las configuraciones coinciden en ambas ejecuciones.
-
-En el primer experimento, para $n=30$, el tiempo promedio de tabulación disminuye de $0.044596$ a $0.000440$ segundos, lo que representa un factor de aceleración aproximado de 101.25. La memoria pico promedio pasa de 33.48 a 20.02 MiB, una reducción de aproximadamente el 40.2\%.
-
-En el segundo experimento, para $n=30$ y $p=0.1$, el tiempo promedio disminuye de 12.157294 a 3.208949 segundos, alrededor de 3.79 veces, mientras que la memoria promedio se reduce de 2244.58 a 553.84 MiB (75.3\%). Para $p=0.5$, la aceleración observada es de aproximadamente 284.65 veces y para $p=0.9$, de 16.62 veces. La reducción de memoria resulta menos pronunciada en los grafos densos, donde la versión anterior ya presentaba valores cercanos al consumo base del proceso.
-
-En el tercer experimento, para $n=30$ y $k=12$, el promedio disminuye de $0.048144$ a $0.000209$ segundos. En conjunto, se registra un menor tiempo promedio de tabulación en 67 de las 72 configuraciones y una menor memoria pico promedio en 61 de ellas. El tiempo acumulado de las 3600 ejecuciones de esta estrategia pasa de 869.10 a 315.20 segundos, una reducción del 63.7\%. Esta suma corresponde exclusivamente a los tiempos medidos de los algoritmos, no al tiempo total de las sesiones.
-
-La mejora no es uniforme: en cinco configuraciones del segundo experimento el promedio de tabulación aumenta, cuatro de ellas con $p=0.1$. Además, los tiempos de estrategias que no fueron modificadas también cambian entre las dos sesiones. Por ejemplo, para $n=30$ y $p=0.1$, fuerza bruta pasa de 58.905827 a 84.735119 segundos. El tiempo total de las tres sesiones aumenta de 7054.35 a 9528.76 segundos, pese a la mejora de tabulación. Por ello, los factores de aceleración corresponden a comparaciones observadas entre sesiones y no aíslan completamente el efecto causal de la optimización respecto de las variaciones del entorno.
 
 \subsection{Contraste con la complejidad teórica}
 
@@ -2428,6 +2404,7 @@ En la nueva implementación, tabulación, backtracking y memorización retornan 
 
 Backtracking obtiene el menor tiempo promedio en 67 de las 72 configuraciones, tabulación en cuatro y memorización en una. En la experimentación anterior, backtracking obtenía el menor promedio en 71 configuraciones y memorización en una. Estos resultados muestran que la elección de la implementación puede modificar el rendimiento práctico sin cambiar las cotas asintóticas del peor caso. No constituyen una demostración de dichas cotas ni permiten establecer una estrategia universalmente superior.
 
+\newpage
 \subsection{Variabilidad entre instancias}
 
 La Tabla~\ref{tab:variabilidad_tiempo} presenta estadísticas adicionales para $n=30$ y $p=0.1$, calculadas sobre las 50 mediciones de cada estrategia.
@@ -2462,6 +2439,7 @@ La dificultad de las instancias no queda determinada únicamente por el número 
 	\item \textbf{Restricciones de cardinalidad:} los valores de $k$ del tercer experimento pueden resultar poco restrictivos en grafos de densidad media. No se evalúa conjuntamente la variación de $p$ y de la proporción de $k$.
 	\item \textbf{Orden y repeticiones:} los algoritmos se ejecutaron secuencialmente en un orden fijo, una vez por combinación de grafo, estrategia y $k$ dentro de cada experimento. Las 50 instancias por configuración permiten observar variabilidad entre grafos, pero no separar por completo dicha variabilidad del ruido de medición. Tampoco se realizó una prueba estadística para establecer la significancia de las diferencias observadas.
 	\item \textbf{Métricas internas:} no se registraron directamente las llamadas recursivas, las podas, los subconjuntos examinados, los estados almacenados ni la etapa de terminación de tabulación; las explicaciones del rendimiento son interpretaciones fundamentadas en el código.
+	\item \textbf{Validación:} las 60 pruebas particulares de correctitud fueron superadas. La validación de las soluciones positivas durante la experimentación comprueba que el conjunto retornado sea dominante y satisfaga $|S|\leq k$, pero no demuestra por sí sola la correctitud de las respuestas negativas.
 \end{itemize}
 \end{document}
 
