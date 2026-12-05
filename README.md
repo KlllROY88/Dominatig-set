@@ -1,5 +1,1 @@
 # Dominatig-set
-
-El algoritmo procesa los vértices del grafo uno por uno y construye una tabla de programación dinámica DP. Cada estado DP[i][D] almacena la cantidad mínima de vértices que deben seleccionarse entre los primeros \(i\) para dominar exactamente el conjunto \(D\). La tabla comienza con un conjunto dominado vacío y costo cero. Al evaluar cada vértice, se consideran dos opciones: excluirlo, conservando el conjunto dominado y su costo, o incluirlo, incorporando su vecindad cerrada y aumentando el costo en uno. Si ambas opciones conducen al mismo estado, se conserva la de menor costo y se registra su procedencia en la tabla P.
-
-Después de procesar todos los vértices, el algoritmo compara el costo mínimo de dominar el grafo completo con el límite \(k\). Si el costo es a lo sumo \(k\), recorre la tabla P hacia atrás para reconstruir el conjunto dominante y devuelve True junto con la solución. Si el costo supera \(k\), devuelve False, None. Cuando \(k\geq n\), el algoritmo devuelve directamente el conjunto de todos los vértices como solución válida.
