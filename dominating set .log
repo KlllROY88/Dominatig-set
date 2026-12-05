@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.11.30)  5 DEC 2026 16:39
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026/Arch Linux) (preloaded format=pdflatex 2026.11.30)  5 DEC 2026 16:48
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -953,7 +953,7 @@ L3 programming layer <2026-01-19>
 Here is how much of TeX's memory you used:
  25576 strings out of 469453
  464049 string characters out of 5469036
- 895606 words of memory out of 5000000
+ 895617 words of memory out of 5000000
  53420 multiletter control sequences out of 15000+600000
  713238 words of font info for 206 fonts, out of 8000000 for 9000
  40 hyphenation exceptions out of 8191
@@ -976,7 +976,7 @@ b></usr/share/texmf-dist/fonts/type1/public/lm/lmsy7.pfb></usr/share/texmf-dist
 /fonts/type1/public/lm/lmsy9.pfb></usr/share/texmf-dist/fonts/type1/public/lm/l
 mtt10.pfb></usr/share/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb
 >
-Output written on "dominating set .pdf" (30 pages, 1577236 bytes).
+Output written on "dominating set .pdf" (30 pages, 1577421 bytes).
 PDF statistics:
  686 PDF objects out of 1000 (max. 8388607)
  584 compressed objects within 6 object streams
