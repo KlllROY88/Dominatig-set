@@ -121,7 +121,7 @@ SmallCapsFont = {Latin Modern Roman Caps}
 \urlstyle{same}
 
 \hypersetup{
-	pdftitle={Proyecto Final: Análisis y Diseño de Algoritmos},
+	pdftitle={Dominando el Problema del Conjunto Dominante},
 	hidelinks,
 	pdfcreator={LaTeX}
 }
@@ -134,17 +134,22 @@ SmallCapsFont = {Latin Modern Roman Caps}
 \title{
 	\protect\phantomsection
 	\label{_mfm0alqaogl9}{}%
-	Proyecto Final: Análisis y Diseño de Algoritmos
+	Dominando el Problema del Conjunto Dominante
 }
 
-\author{}
+\author{
+	Johan Sebastian Rojas Plazas\\
+	Matias Silva Palomo\\
+	\small Universidad de Caldas\\
+	\small Análisis y Diseño de Algoritmos
+}
+
 \date{}
 
 \begin{document}
 	\maketitle
 	
-	\section{Formalización del problema: Dominating
-		Set}\label{formalizaciuxf3n-del-problema-dominating-set}
+	\section{Formalización del problema }
 	
 	Dado un grafo no dirigido \(G\  = \ (V,\ E)\ \)y un entero no negativo
 	\(k\), el objetivo es determinar si existe un subconjunto de
@@ -257,83 +262,75 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	Como $D=V$, el conjunto $S=\{2,4\}$ es
 	un conjunto dominante del grafo.
 	
-	\subsubsection{Funcion de dominancia}
-	
-	Utilizando la representación del grafo mediante un 
-	diccionario de conjuntos en Python, se implementa la 
-	siguiente función:
-	
-	\begin{verbatim}
-		def vecindad_cerrada(G, v):
-			return G[v] | {v}
-	\end{verbatim}
-	
-	
-	\begin{verbatim}
-		def es_dominante(G, S):
-			dominados = set()
-		
-			for v in S:
-				dominados.update(vecindad_cerrada(G, v))
-		
-			return dominados == set(G.keys())
-	\end{verbatim}
+\subsubsection{Función de verificación de dominancia}
+
+Utilizando la representación del grafo mediante un
+diccionario de conjuntos en Python, se implementan
+dos operaciones complementarias: obtener la vecindad
+cerrada de un vértice y verificar si un conjunto
+de vértices es dominante.
+
+\begin{verbatim}
+	def vecindad_cerrada(G, v):
+		return G[v] | {v}
 	
 	
-	Esta función permitirá verificar si los conjuntos candidatos
-	generados durante la ejecución de los algoritmos cumplen
-	la condición de dominación.
+	def es_dominante(G, S):
+		dominados = set()
 	
+		for v in S:
+			dominados.update(vecindad_cerrada(G, v))
 	
-	\subsubsection{Complejidad computacional}
-	
-	Sea $\ num(v)$ el número de vértices adyacentes a $v$. 
-	La función presenta una complejidad promedio temporal
-	y espacial de $O(\ num(v)+1)$, debido a la 
-	construcción de un nuevo conjunto.
-	
-	En el peor caso, cuando el vértice es adyacente a todos 
-	los demás vértices del grafo, ambas complejidades 
-	corresponden a $O(n)$.
-	
-	\subsubsection{Complejidad computacional}
-	
-	Sean $n=|V|$, $m=|E|$, $s=|S|$ y $\operatorname{num}(v)$
-	el número de vértices adyacentes a $v$.
-	
-	La complejidad temporal promedio de la función está dada por:
-	\[
-	T(n,S)=O\left(
-	n+\sum_{v\in S}(\operatorname{num}(v)+1)
-	\right).
-	\]
-	
-	Separando los términos de la sumatoria:
-	\[
-	T(n,S)=O\left(
-	n+s+\sum_{v\in S}\operatorname{num}(v)
-	\right).
-	\]
-	
-	Dado que $S\subseteq V$, se cumple que $s\leq n$.
-	Además, al tratarse de un grafo no dirigido:
-	\[
-	\sum_{v\in S}\operatorname{num}(v)
-	\leq
-	\sum_{v\in V}\operatorname{num}(v)=2m.
-	\]
-	
-	Por lo tanto:
-	\[
-	T(n,m)=O(n+n+2m)=O(n+m).
-	\]
-	
-	En cuanto a la complejidad espacial, los conjuntos
-	utilizados pueden almacenar como máximo los $n$ vértices
-	del grafo, por lo que se obtiene una complejidad de:
-	\[
-	O(n).
-	\]
+		return dominados == set(G.keys())
+\end{verbatim}
+
+La primera operación obtiene los vecinos de un vértice,
+incluyéndolo a sí mismo. La segunda acumula las vecindades
+cerradas de los vértices pertenecientes a $S$ y verifica
+si la unión resultante contiene todos los vértices del
+grafo.
+
+\subsubsection{Complejidad computacional}
+
+Sean $n=|V|$, $m=|E|$, $s=|S|$ y $\deg(v)$ el grado
+de un vértice $v$.
+
+La obtención de cada vecindad cerrada requiere un
+tiempo promedio de $O(\deg(v)+1)$, debido a la
+construcción de un nuevo conjunto. Por su parte,
+la función de verificación debe recorrer los vértices
+de $S$, acumular sus vecindades y comparar el conjunto
+resultante con los vértices de $G$.
+
+Por lo tanto, su complejidad temporal está dada por:
+\[
+T(n,S)=O\left(
+n+s+\sum_{v\in S}(\deg(v)+1)
+\right).
+\]
+
+Dado que $S\subseteq V$, se cumple que $s\leq n$.
+Además, al tratarse de un grafo no dirigido:
+\[
+\sum_{v\in S}\deg(v)
+\leq
+\sum_{v\in V}\deg(v)=2m.
+\]
+
+En consecuencia, la complejidad temporal promedio
+queda acotada por:
+\[
+\boxed{T(n,m)=O(n+m).}
+\]
+
+En cuanto a la complejidad espacial, los conjuntos
+auxiliares utilizados pueden almacenar como máximo
+$n$ vértices. Por lo tanto, considerando el espacio
+adicional y excluyendo el almacenamiento del grafo
+original, se obtiene:
+\[
+\boxed{E(n)=O(n).}
+\]
 	
 	\subsection{Validación de una solución}
 	
@@ -351,7 +348,7 @@ SmallCapsFont = {Latin Modern Roman Caps}
 		\item El número de vértices seleccionados no debe superar
 		el tamaño máximo permitido, es decir, $|S|\leq k$.
 		
-		\item Todos los vértices del grafo deben estar dominados
+		\item Todos los vértices del $G$ grafo deben estar dominados
 		por $S$.
 	\end{enumerate}
 	
@@ -361,19 +358,19 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	\land |S|\leq k
 	\land \bigcup_{v\in S}N[v]=V.
 	\]
-	Para realizar esta validación se implementa la siguiente
-	función:
+	
+	\subsubsection{Funcion de validacion de una solucion }
 	
 	\begin{verbatim}
 		def validar_solucion(G, S, k):
 		
-		if not S.issubset(G.keys()):
-		return False
+			if not S.issubset(G.keys()):
+				return False
 		
-		if len(S) > k:
-		return False
+			if len(S) > k:
+				return False
 		
-		return es_dominante(G, S)
+			return es_dominante(G, S)
 	\end{verbatim}
 	
 	La función será utilizada durante las pruebas de correctitud
@@ -398,7 +395,7 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	
 	Simplificando, se obtiene:
 	\[
-	T(n,m)=O(n+m).
+	\boxed{T(n,m)=O(n+m)}
 	\]
 	
 	En cuanto a la complejidad espacial, se deben
@@ -407,22 +404,26 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	dominación. Por lo tanto, se obtiene una complejidad
 	espacial de:
 	\[
-	O(n).
+	\boxed{O(n)}
 	\]
 	
 	\section{Estrategia de Fuerza Bruta}
 	
 	\subsection{Pseudocódigo}
-	
 	\begin{algorithm}[H]
-		\caption{Conjunto dominante mediante fuerza bruta}
+		\caption{Dominating mediante fuerza bruta}
 		\label{alg:fuerza_bruta}
 		\begin{algorithmic}[1]
 			
 			\Function{DominanteFuerzaBruta}{$G,k$}
 			
 			\State $V \gets$ conjunto de vértices de $G$
+			\State $L \gets$ lista de vértices de $V$
 			\State $n \gets |V|$
+			
+			\If{$k < 0$}
+			\State \Return $(\text{Falso},\text{Nulo})$
+			\EndIf
 			
 			\If{$k \geq n$}
 			\State \Return $(\text{Verdadero},V)$
@@ -430,7 +431,8 @@ SmallCapsFont = {Latin Modern Roman Caps}
 			
 			\For{$i \gets 0$ hasta $\min(k,n)$}
 			
-			\ForAll{$S \subseteq V$ tal que $|S|=i$}
+			\ForAll{$S \subseteq V$ tal que $|S|=i$,
+				siguiendo el orden de las combinaciones de $L$}
 			
 			\If{\Call{EsDominante}{$G,S$}}
 			\State \Return $(\text{Verdadero},S)$
@@ -447,17 +449,8 @@ SmallCapsFont = {Latin Modern Roman Caps}
 		\end{algorithmic}
 	\end{algorithm}
 	
-	El algoritmo verifica inicialmente si $k\geq n$, en cuyo caso 
-	retorna directamente el conjunto de todos los vértices. 
-	De lo contrario, genera progresivamente los subconjuntos 
-	en orden creciente de tamaño, sin almacenarlos simultáneamente 
-	en memoria, y verifica si alguno es dominante. La búsqueda 
-	finaliza al encontrar una solución válida o al agotar todos 
-	los candidatos, retornando un valor verdadero o falso, 
-	respectivamente.
-	
 	\subsection{Implementación}
-	Para el problema del conjunto dominante, esta estrategia 
+	Esta estrategia 
 	consiste en generar los posibles subconjuntos de vértices 
 	del grafo cuyo tamaño sea menor o igual que $k$, y verificar 
 	si alguno de ellos constituye un conjunto dominante.
@@ -476,31 +469,41 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	solución, retorna un valor falso.
 	
 	\subsection{Análisis de complejidad}
-	
+		
 	\subsubsection{Complejidad temporal}
 	
-	Sean $n=|V|$ y $m=|E|$. En el peor caso, el algoritmo no encuentra un conjunto
+	Sean $n=|V|$ y $m=|E|$. Si $k<0$, el algoritmo retorna
+	inmediatamente. Asimismo, si $k\geq n$, retorna el conjunto
+	de todos los vértices sin realizar la búsqueda exhaustiva.
+	
+	Por lo tanto, el análisis del caso general considera
+	$0\leq k<n$.
+	
+	En el peor caso, el algoritmo no encuentra un conjunto
 	dominante válido y debe evaluar todos los subconjuntos
 	de vértices cuyo tamaño sea menor o igual que $k$.
 	La cantidad total de candidatos está dada por:
+	
 	\[
-	|\mathcal{C}|=\sum_{i=0}^{k}\binom{n}{i} \leq 2^n = \sum_{i=1}^{n}\binom{n}{i}.
+	|\mathcal{C}|=\sum_{i=0}^{k}\binom{n}{i}
+	\leq
+	\sum_{i=0}^{n}\binom{n}{i}=2^n.
 	\]
 	
-	
 	Para cada candidato de tamaño $i$, se realiza la
-	generación de una combinación, se convierte a un
+	generación de una combinación, su conversión a un
 	conjunto y la verificación de la propiedad de dominación.
 	
 	Las dos primeras operaciones tienen una complejidad
 	de $O(i+1)$, mientras que la función de verificación
-	de dominación, analizada anteriormente, tiene una
-	complejidad temporal de $O(n+m)$.
+	de dominación presenta una complejidad temporal de
+	$O(n+m)$.
 	
 	Por lo tanto, el costo de evaluar cada candidato es:
+	
 	\[
 	T_{\text{candidato}}=
-	O(i+1)+O(i+1)+O(n+m)+O(1).
+	O(i+1)+O(i+1)+O(n+m).
 	\]
 	
 	Dado que $i\leq n$, se obtiene:
@@ -512,22 +515,26 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	Considerando el costo inicial de construir la lista
 	de vértices, la cantidad máxima de candidatos y el
 	costo de evaluar cada uno, se obtiene:
+	
 	\[
 	T(n,m)=O(n)+O(2^n)\cdot O(n+m).
 	\]
+	
+	Simplificando:
 	
 	\[
 	T(n,m)=O(n+(n+m)2^n).
 	\]
 	
 	Finalmente, eliminando el término de menor orden:
+	
 	\[
 	\boxed{T(n,m)=O((n+m)2^n).}
 	\]
 	
-	Por lo tanto, la estrategia de fuerza bruta presenta
+	Por lo tanto, la estrategia de Fuerza Bruta presenta
 	una complejidad temporal exponencial en el peor caso.
-	
+		
 	\subsubsection{Complejidad espacial}
 	
 	El algoritmo utiliza una lista de vértices de tamaño
@@ -550,109 +557,97 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	
 	\section{Estrategia de Backtracking}
 	\subsection{Pseudocodigo}
-	\begin{algorithm}[H]
-		\caption{Dominating Set mediante Backtracking}
-		\begin{algorithmic}[1]
-			
-			\Require Grafo $G=(V,E)$, entero $k\geq 0$
-			\Ensure $(\text{Verdadero},S)$ si existe una solución,
-			$(\text{Falso},\varnothing)$ en caso contrario
-			
-			\State $L \gets$ lista de vértices de $V$
-			\State $n \gets |V|$
-			
-			\Function{Backtracking}{$i,S,D$}
-			
-			\If{$D=V$}
-			\State \Return $(\text{Verdadero},S)$
-			\EndIf
-			
-			\If{$|S|=k \lor i=n$}
-			\State \Return $(\text{Falso},\varnothing)$
-			\EndIf
-			
-			\State $v \gets L[i]$
-			\State $D' \gets D \cup N[v]$
-			
-			\If{$D'\neq D$}
-			\State $(b,S') \gets$
-			\Call{Backtracking}{$i+1,S\cup\{v\},D'$}
-			
-			\If{$b=\text{Verdadero}$}
-			\State \Return $(b,S')$
-			\EndIf
-			\EndIf
-			
-			\State \Return
-			\Call{Backtracking}{$i+1,S,D$}
-			
-			\EndFunction
-			
-			\State \Return \Call{Backtracking}{$0,\varnothing,\varnothing$}
-			
-		\end{algorithmic}
-	\end{algorithm}
+\begin{algorithm}[H]
+	\caption{Dominating set mediante backtracking}
+	\label{alg:backtracking}
 	
-	\subsection{Implementacion}
-	La estrategia de Backtracking consiste en determinar si 
-	existe una solución mediante la exploración de conjuntos 
-	candidatos y la poda de aquellas ramas que no pueden aportar 
-	una solución válida o cuya exploración resulta redundante.
-	Para ello, se aprovecha la función de vecindad cerrada 
-	para construir incrementalmente el conjunto de vértices 
-	dominados $D$, definido como:
-	\[
-	D=\bigcup_{v\in S}N[v].
-	\]
+	\begin{algorithmic}[1]
+		
+		\Require Grafo $G=(V,E)$, entero $k$
+		\Ensure $(\text{Verdadero},S)$ si existe una solución,
+		$(\text{Falso},\text{None})$ en caso contrario
+		
+		\State $V \gets$ conjunto de claves de $G$
+		\State $L \gets$ lista de claves de $G$
+		\State $n \gets |V|$
+		
+		\Function{Backtracking}{$i,S,D$}
+		
+		\If{$D=V$}
+		\State \Return $(\text{Verdadero},S)$
+		\EndIf
+		
+		\If{$|S|=k \lor i=n$}
+		\State \Return $(\text{Falso},\text{None})$
+		\EndIf
+		
+		\State $v \gets L[i]$
+		\State $D' \gets D \cup N[v]$
+		
+		\algstore{backtracking}
+		
+	\end{algorithmic}
+\end{algorithm}
+\begin{algorithm}[H]
 	
-	Si existe una solución, el algoritmo finaliza la búsqueda 
-	cuando el conjunto de vértices dominados $D$ coincide con 
-	el conjunto de vértices $V$ del grafo inicial $G$.
-	Al considerar un vértice $v$, se verifica si la unión 
-	de su vecindad cerrada con el conjunto de vértices 
-	dominados actual incrementa dicho conjunto. Para ello, 
-	se calcula:
+	\begin{algorithmic}[1]
+		
+		\algrestore{backtracking}
+		
+				\If{$D'\neq D$}
+		\State $(b,S') \gets$
+		\Call{Backtracking}{$i+1,S\cup\{v\},D'$}
+		
+		\If{$b=\text{Verdadero}$}
+		\State \Return $(b,S')$
+		\EndIf
+		\EndIf
+		
+		\State \Return
+		\Call{Backtracking}{$i+1,S,D$}
+		
+		\EndFunction
+		
+		\If{$k<0$}
+		\State \Return $(\text{Falso},\text{None})$
+		\EndIf
+		
+		\State \Return
+		\Call{Backtracking}{$0,\varnothing,\varnothing$}
+		
+	\end{algorithmic}
+\end{algorithm}
+	\subsection{Implementación}
+	
+	La estrategia de Backtracking explora conjuntos candidatos y 
+	descarta ramas que no pueden contribuir a una solución válida. 
+	Para ello, mantiene incrementalmente el conjunto de vértices 
+	dominados $D$, cuya construcción se basa en la vecindad cerrada 
+	de los vértices seleccionados.
+	
+	La búsqueda finaliza exitosamente cuando $D=V$. Al considerar 
+	un vértice $v$, se calcula:
+	
 	\[
 	D'=D\cup N[v].
 	\]
 	
-	Si se cumple que:
-	\[
-	D'\neq D,
-	\]
+	Si $D'\neq D$, incluir $v$ permite dominar nuevos vértices, 
+	por lo que se explora la rama correspondiente a:
 	
-	entonces incluir el vértice $v$ permite dominar al menos 
-	un vértice adicional del grafo. En consecuencia, se 
-	explora la rama correspondiente a:
 	\[
 	S'=S\cup\{v\},
-	\qquad
-	D'=D\cup N[v].
+	\qquad D'=D\cup N[v].
 	\]
 	
-	Por el contrario, si al considerar la vecindad cerrada 
-	de $v$ se cumple que:
-	\[
-	D'=D,
-	\]
+	En caso contrario, la inclusión de $v$ resulta redundante, 
+	pues no incrementa el conjunto dominado y aumenta el tamaño 
+	de $S$. Por tanto, se descarta dicha rama y se continúa 
+	con la alternativa que excluye $v$.
 	
-	entonces incluir dicho vértice no incrementa el conjunto 
-	de vértices dominados, pero sí aumenta la cardinalidad 
-	del conjunto candidato $S$.
-	Por lo tanto, se aplica una poda por dominación redundante,
-	descartando la rama correspondiente a la inclusión de $v$
-	y continuando únicamente con la rama que lo excluye.
-	Adicionalmente, se aplica una poda por cardinalidad 
-	cuando:
-	\[
-	|S|=k\land D\neq V.
-	\]
-	
-	Esta condición permite descartar las ramas en las que 
-	se ha alcanzado el tamaño máximo permitido sin dominar 
-	completamente el grafo.
-	De esta manera, durante toda la ejecución del algoritmo 
-	se mantienen los siguientes invariantes:
+	Adicionalmente, se aplica una poda por cardinalidad cuando $|S|=k\land D\neq V$,
+	descartando las ramas que alcanzan el tamaño máximo permitido 
+	sin dominar todos los vértices, durante la ejecución se mantienen los siguientes invariantes:
 	\[
 	S\subseteq V,
 	\qquad
@@ -661,11 +656,12 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	D=\bigcup_{v\in S}N[v].
 	\]
 	
-	\subsubsection{Ilustracion: Arbol de decision}
 	\begin{figure}[H]
 		\centering
 		
 		\begin{tikzpicture}[
+			scale=0.75,
+			transform shape,
 			estado/.style={
 				draw,
 				rounded corners,
@@ -790,6 +786,7 @@ SmallCapsFont = {Latin Modern Roman Caps}
 		\label{fig:arbol-backtracking}
 	\end{figure}
 	
+	\subsection{Analisis de complejidad}
 	\subsubsection{Complejidad temporal}
 	
 	Sea $n=|V|$ el número de vértices del grafo y $r$ el número 
@@ -863,15 +860,16 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	\subsection{pseudocodigo}
 	
 	\begin{algorithm}[H]
-		\caption{Dominating Set mediante Memoización}
+		\caption{Dominating Set mediante Memorización}
 		\label{alg:memoizacion}
 		\begin{algorithmic}[1]
 			
-			\Require Grafo $G=(V,E)$, entero $k\geq 0$
+			\Require Grafo $G=(V,E)$, entero $k$
 			\Ensure $(\text{Verdadero},S)$ si existe una solución,
-			$(\text{Falso},\text{Nulo})$ en caso contrario
+			$(\text{Falso},\text{None})$ en caso contrario
 			
-			\State $L \gets$ lista de vértices de $V$
+			\State $V \gets$ conjunto de claves de $G$
+			\State $L \gets$ lista de claves de $G$
 			\State $n \gets |V|$
 			\State $memo \gets$ diccionario vacío
 			
@@ -882,14 +880,13 @@ SmallCapsFont = {Latin Modern Roman Caps}
 			\EndIf
 			
 			\If{$|S|=k \lor i=n$}
-			\State \Return $(\text{Falso},\text{Nulo})$
+			\State \Return $(\text{Falso},\text{None})$
 			\EndIf
 			
-			\State $r \gets k-|S|$
-			\State $e \gets (i,D,r)$
+			\State $e \gets (i,\operatorname{frozenset}(D),k-|S|)$
 			
 			\If{$e\in memo$}
-			\State \Return $(memo[e],\text{Nulo})$
+			\State \Return $(memo[e],\text{None})$
 			\EndIf
 			
 			\State $v \gets L[i]$
@@ -915,9 +912,13 @@ SmallCapsFont = {Latin Modern Roman Caps}
 			
 			\State $memo[e]\gets\text{Falso}$
 			
-			\State \Return $(\text{Falso},\text{Nulo})$
+			\State \Return $(\text{Falso},\text{None})$
 			
 			\EndFunction
+			
+			\If{$k<0$}
+			\State \Return $(\text{Falso},\text{None})$
+			\EndIf
 			
 			\State \Return
 			\Call{Resolver}{$0,\varnothing,\varnothing$}
@@ -939,6 +940,7 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	\texttt{memo}, en el cual se almacenan los estados cuya 
 	exploración no produjo una solución válida.
 	
+	\newpage
 	\subsubsection{Representación del estado}
 	
 	Cada subproblema se identifica mediante una tupla:
@@ -1002,175 +1004,156 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	
 	\subsubsection{Complejidad temporal}
 	
-	Sean $n=|V|$ el número de vértices del grafo y $k$ 
-	la cardinalidad máxima permitida para el conjunto 
-	dominante.
-	Cada subproblema se encuentra identificado por el estado:
-	\[
-	e=(i,D,r).
-	\]
+	Cada subproblema se identifica mediante el estado $e=(i,D,k-|S|)$,
+	la Memorización almacena los estados que no conducen
+	a una solución, evitando que sean explorados nuevamente.
 	
-	Considerando los posibles valores de cada componente,
-	se tiene que:
-	
-	\begin{itemize}
-		\item El índice $i$ puede tomar $n+1$ valores:
-		\[
-		i\in\{0,1,\ldots,n\}.
-		\]
-		
-		\item El conjunto $D$ es un subconjunto de $V$,
-		por lo que existen como máximo $2^n$ posibles 
-		conjuntos de vértices dominados:
-		\[
-		D\in\mathcal{P}(V).
-		\]
-		
-		\item La cantidad de vértices adicionales que 
-		pueden seleccionarse toma como máximo $k+1$ valores:
-		\[
-		r\in\{0,1,\ldots,k\}.
-		\]
-	\end{itemize}
-	
-	Por lo tanto, la cantidad teórica de estados posibles 
-	está acotada por:
+	Cada llamado recursivo genera como máximo dos nuevos
+	llamados, correspondientes a incluir o excluir un
+	vértice. Además, la profundidad del árbol de recursión
+	está acotada por $n$, ya que el índice $i$ aumenta
+	en cada llamada. Por lo tanto, la cantidad máxima
+	de llamados está acotada por:
 	
 	\[
-	(n+1)(k+1)2^n.
+	\sum_{i=0}^{n}2^i=O(2^n).
 	\]
 	
-	Sin embargo, no todos estos estados son alcanzables 
-	durante la ejecución del algoritmo.
+	En cada llamado se realizan operaciones sobre conjuntos,
+	construcción del estado y consultas al diccionario
+	de memorización, cuyo costo promedio está acotado
+	por $O(n)$.
 	
-	Cada llamado recursivo genera como máximo dos nuevos 
-	llamados, correspondientes a incluir o excluir un 
-	vértice. Además, la profundidad del árbol de recursión 
-	está acotada por $n$.
-	
-	Por lo tanto, incluso sin considerar la Memoización 
-	ni las podas, la cantidad máxima de llamados 
-	recursivos está acotada por:
+	En consecuencia, la complejidad temporal resulta:
 	
 	\[
-	\sum_{i=0}^{n}2^i=2^{n+1}-1.
+	T(n)=O(2^n)\cdot O(n).
 	\]
 	
-	De esta manera, se obtiene una cota superior de 
-	$O(2^n)$ para la cantidad de estados evaluados 
-	durante una ejecución.
-	
-	En cada llamado recursivo se realizan principalmente 
-	las siguientes operaciones:
-	
-	\begin{itemize}
-		\item Comparación de conjuntos.
-		\item Construcción del estado mediante 
-		\texttt{frozenset}.
-		\item Consulta e inserción en el diccionario 
-		\texttt{memo}.
-		\item Unión de conjuntos para actualizar $S$ y $D$.
-	\end{itemize}
-	
-	Considerando el costo promedio de las operaciones 
-	sobre conjuntos y diccionarios de Python, el costo 
-	computacional por llamado recursivo se encuentra 
-	acotado por $O(n)$.
-	
-	Sea $q$ la cantidad de estados no terminales distintos
-	que se exploran completamente o se expanden durante 
-	la búsqueda. Cada uno de estos estados genera como 
-	máximo dos llamados recursivos.
-	
-	Considerando además el costo inicial de construir 
-	el conjunto y la lista de vértices, se obtiene:
+	Por lo tanto:
 	
 	\[
-	T(n,q)=O(n+nq).
+	\boxed{T(n)=O(n2^n).}
 	\]
 	
-	Dado que:	
+	Aunque presenta la misma cota superior temporal que
+	Backtracking, la Memoización puede reducir el número
+	de subproblemas explorados al evitar la reevaluación
+	de estados equivalentes.
+	\subsubsection{Complejidad espacial}
+	
+	La estructura de Memorización almacena los estados
+	evaluados que no conducen a una solución. Como la
+	cantidad máxima de llamados recursivos está acotada
+	por $O(2^n)$, el diccionario puede almacenar como
+	máximo esa cantidad de estados.
+	
+	Cada estado contiene una representación de $D$
+	mediante \texttt{frozenset}, cuyo almacenamiento
+	requiere hasta $O(n)$ espacio.
+	
+	Por lo tanto, el espacio requerido por la Memoización
+	está acotado por:
+	
 	\[
-	q=O(2^n),
+	O(n2^n).
 	\]
 	
-	se obtiene la siguiente cota superior general:
+	Adicionalmente, la pila de recursión puede alcanzar
+	una profundidad de $n$, y cada llamado mantiene
+	conjuntos de hasta $n$ elementos, requiriendo
+	$O(n^2)$ espacio.
+	
+	En consecuencia, la complejidad espacial auxiliar
+	total es:
+	
 	\[
-	T(n)=O(n+n2^n).
+	\boxed{E(n)=O(n2^n).}
 	\]
-	
-	Finalmente:
-	\[
-	\boxed{T(n)=O(n2^n)}
-	\]
-	
-	Aunque la estrategia de Memoización presenta la misma 
-	cota superior temporal que Backtracking, puede reducir 
-	considerablemente la cantidad de llamados recursivos 
-	cuando diferentes ramas del árbol generan subproblemas 
-	equivalentes.
-	Esta mejora depende de la estructura del grafo y de 
-	la cantidad de estados repetidos durante la ejecución.
-	
 	\section{Programación dinámica: tabulacion}
 	
 	\subsection{Pseudocódigo}
 	
 	\begin{algorithm}[H]
-		\caption{Conjunto dominante mediante programación dinámica}
+		\caption{Dominating set mediante tabulación}
+		
 		\begin{algorithmic}[1]
 			
 			\Function{DominanteProgramacionDinamica}{$G,k$}
-			\State $V \gets$ lista de vértices de $G$
-			\State $n \gets |V|$
+			
+			\State $vertices \gets$ lista de vértices de $G$
+			\State $n \gets |vertices|$
+			\State $V \gets$ conjunto de vértices de $G$
 			
 			\If{$k \geq n$}
 			\State \Return $(\text{Verdadero},V)$
 			\EndIf
 			
 			\State Inicializar $DP$ y $P$ con $n+1$ diccionarios vacíos
-			\State $DP(0,\varnothing)\gets 0$
+			\State $DP[0][\varnothing]\gets 0$
 			
-			\ForAll{$v\in V$}
-			\State $C[v]\gets N[v]$
+			\ForAll{$v\in vertices$}
+			\State $C[v]\gets$ vecindad cerrada de $v$ en $G$
 			\EndFor
 			
 			\For{$i\gets 1$ hasta $n$}
+			
+			\State $v_i\gets vertices[i]$
+			
 			\ForAll{$(D,c)\in DP[i-1]$}
 			
-			\If{$c < DP(i,D)$}
-			\State $DP(i,D)\gets c$
-			\State $P(i,D)\gets (D,\text{Falso})$
+			\Comment{No seleccionar el vértice}
+			\If{$c < DP[i].get(D,+\infty)$}
+			\State $DP[i][D]\gets c$
+			\State $P[i][D]\gets (D,\text{Falso})$
 			\EndIf
 			
+			\Comment{Seleccionar el vértice}
 			\State $D'\gets D\cup C[v_i]$
+			\State $c'\gets c+1$
 			
-			\If{$c+1 < DP(i,D')$}
-			\State $DP(i,D')\gets c+1$
-			\State $P(i,D')\gets (D,\text{Verdadero})$
-			\EndIf
+			\If{$c' < DP[i].get(D',+\infty)$}
+			\State $DP[i][D']\gets c'$
+			\State $P[i][D']\gets (D,\text{Verdadero})$
 			
-			\EndFor
-			\EndFor
-			
-			\If{$DP(n,V)>k$}
-			\State \Return $(\text{Falso},\text{Nulo})$
-			\EndIf
+				\Comment{Terminación anticipada}
+			\If{$D'=V$ y $c'\leq k$}
 			
 			\State $S\gets\varnothing$
-			\State $D\gets V$
+			\State $D_{\text{actual}}\gets D'$	
 			
-			\For{$i\gets n$ hasta $1$ en orden decreciente}
-			\State $(A,b)\gets P(i,D)$
+			\algstore{programacion}
+			
+		\end{algorithmic}
+	\end{algorithm}
+	\begin{algorithm}[H]
+		
+		\begin{algorithmic}[1]
+		
+		    \algrestore{programacion}
+			
+		
+			
+			\For{$j\gets i$ hasta $1$ en orden decreciente}
+			\State $(A,b)\gets P[j][D_{\text{actual}}]$
 			
 			\If{$b=\text{Verdadero}$}
-			\State $S\gets S\cup\{v_i\}$
+			\State $S\gets S\cup\{vertices[j]\}$
 			\EndIf
 			
-			\State $D\gets A$
+			\State $D_{\text{actual}}\gets A$
 			\EndFor
 			
 			\State \Return $(\text{Verdadero},S)$
+			
+			\EndIf
+			\EndIf
+			
+			\EndFor
+			\EndFor
+			
+			\State \Return $(\text{Falso},\text{Nulo})$
+			
 			\EndFunction
 			
 		\end{algorithmic}
@@ -1362,8 +1345,9 @@ SmallCapsFont = {Latin Modern Roman Caps}
 		
 	\end{figure}
 	
+	\subsection{Analisis de complejidades}
 	
-	\subsection{Análisis de complejidad temporal}
+	\subsubsection{Complejidad temporal}
 	
 	La inicialización de las estructuras requiere un tiempo 
 	$O(n)$, mientras que el cálculo de las vecindades cerradas 
@@ -1414,7 +1398,7 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	\]
 	
 	
-	\subsection{Análisis de complejidad espacial}
+	\subsubsection{Complejidad espacial}
 	
 	La lista de vértices requiere un espacio $O(n)$ y el 
 	almacenamiento de las vecindades cerradas requiere 
@@ -1453,7 +1437,7 @@ SmallCapsFont = {Latin Modern Roman Caps}
 	\[
 	\boxed{S(n,m)=O(n2^n)}
 	\]
-	\section{MEMORIZACIÓN}
+	
 	\section{Pruebas de correctitud}
 	
 	\subsection{Pruebas con resultados conocidos}
@@ -2084,6 +2068,7 @@ exactos de tiempo y memoria pueden presentar variaciones
 debido a las características del equipo y a los procesos
 administrados por el sistema operativo.
 
+\newpage
 \section{Análisis y discusión}
 
 Se analizan los resultados de las cuatro estrategias aplicadas al problema del conjunto dominante, considerando el número de vértices, la probabilidad de inclusión de aristas $p$ y el parámetro $k$. Las 14400 ejecuciones registradas finalizaron correctamente y cada combinación de parámetros y estrategia contiene 50 mediciones. Las tablas presentan el promedio y el máximo del tiempo de ejecución y de la memoria pico, expresados en segundos y MiB, respectivamente. Para los experimentos segundo y tercero se presentan los tamaños representativos de cada categoría ($n=15$, $n=22$ y $n=30$), en concordancia con las gráficas. Los demás resultados se conservan en el cuaderno.
@@ -2347,14 +2332,18 @@ En tabulación, a diferencia de la implementación anterior, $k$ interviene en l
 
 Para $n=15$, el promedio de tabulación pasa de $0.000106$ segundos con $k=3$ a $0.000072$ segundos con $k=6$, y permanece próximo a este último valor al aumentar $k$. Un comportamiento semejante se observa en los tamaños menores no incluidos en la tabla: para $n=12$, el promedio pasa de $0.000169$ segundos con $k=2$ a $0.000051$ segundos con $k=4$. Para $n=30$, en cambio, los promedios se mantienen entre $0.000201$ y $0.000225$ segundos para los cuatro valores de $k$. Es posible que, en grafos de densidad media y con límites suficientemente amplios, las soluciones se encuentren en etapas similares del llenado. Las pequeñas variaciones temporales también pueden estar influidas por el ruido de medición.
 
-\newpage
 \subsubsection{Consumo de memoria}
 
 La Figura~\ref{fig:exp3_memoria} y la Tabla~\ref{tab:exp3_memoria} muestran el consumo de memoria para las restricciones evaluadas.
 
 \begin{figure}[H]
 	\centering
-	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp3_memoria.png}
+	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp3_memoria1.png}
+
+\end{figure}
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=\linewidth,height=0.68\textheight,keepaspectratio]{exp3_memoria2.png}
 	\caption{Influencia del parámetro $k$ en el consumo de memoria.}
 	\label{fig:exp3_memoria}
 \end{figure}
@@ -2404,7 +2393,6 @@ En la nueva implementación, tabulación, backtracking y memorización retornan 
 
 Backtracking obtiene el menor tiempo promedio en 67 de las 72 configuraciones, tabulación en cuatro y memorización en una. En la experimentación anterior, backtracking obtenía el menor promedio en 71 configuraciones y memorización en una. Estos resultados muestran que la elección de la implementación puede modificar el rendimiento práctico sin cambiar las cotas asintóticas del peor caso. No constituyen una demostración de dichas cotas ni permiten establecer una estrategia universalmente superior.
 
-\newpage
 \subsection{Variabilidad entre instancias}
 
 La Tabla~\ref{tab:variabilidad_tiempo} presenta estadísticas adicionales para $n=30$ y $p=0.1$, calculadas sobre las 50 mediciones de cada estrategia.
@@ -2441,5 +2429,73 @@ La dificultad de las instancias no queda determinada únicamente por el número 
 	\item \textbf{Métricas internas:} no se registraron directamente las llamadas recursivas, las podas, los subconjuntos examinados, los estados almacenados ni la etapa de terminación de tabulación; las explicaciones del rendimiento son interpretaciones fundamentadas en el código.
 	\item \textbf{Validación:} las 60 pruebas particulares de correctitud fueron superadas. La validación de las soluciones positivas durante la experimentación comprueba que el conjunto retornado sea dominante y satisfaga $|S|\leq k$, pero no demuestra por sí sola la correctitud de las respuestas negativas.
 \end{itemize}
+
+\section{Conclusiones}
+
+Los experimentos realizados permitieron comparar el comportamiento práctico de cuatro estrategias para resolver el problema del conjunto dominante: fuerza bruta, backtracking, programación dinámica mediante memorización y programación dinámica mediante tabulación. Los resultados muestran que, aunque todas las estrategias permiten abordar el mismo problema de decisión, existen diferencias importantes en el tiempo de ejecución, el consumo de memoria y la forma en que exploran el espacio de soluciones.
+
+En las configuraciones evaluadas, backtracking obtuvo el menor tiempo promedio en 67 de las 72 configuraciones, mientras que tabulación lo consiguió en cuatro y memorización en una. Este comportamiento evidencia la importancia de las podas y de la terminación anticipada en problemas combinatorios: evitar la exploración de candidatos que no pueden conducir a una solución permite obtener ventajas prácticas considerables, incluso cuando la complejidad temporal del peor caso continúa siendo exponencial. Por su parte, los resultados de fuerza bruta confirman las limitaciones de enumerar sistemáticamente los subconjuntos, especialmente cuando aumenta el tamaño de las instancias.
+
+La programación dinámica permitió observar otra característica importante del problema: almacenar y reutilizar estados puede evitar la repetición de cálculos, pero introduce costos adicionales de memoria y administración de estructuras. En particular, la tabulación mantiene una complejidad temporal y espacial de peor caso de $O(n2^n)$, aunque la terminación anticipada puede reducir el trabajo efectivo cuando se encuentra una solución antes de procesar todos los vértices. Esta posibilidad resulta coherente con el comportamiento observado en algunas instancias de densidad media y alta, si bien no se registró la etapa exacta de terminación para comprobar directamente esta relación.
+
+Los resultados experimentales son compatibles con las características teóricas del problema, cuya naturaleza NP-completa plantea dificultades para encontrar soluciones mediante procedimientos exactos a medida que aumenta el tamaño de las instancias. Sin embargo, los tiempos medidos no constituyen una demostración de las complejidades asintóticas ni permiten establecer que una estrategia sea universalmente superior. El desempeño depende también de la estructura particular del grafo, la distribución de sus aristas, la cardinalidad del conjunto dominante y las condiciones de ejecución.
+
+También se identificó que la comparación entre estrategias debe considerar las garantías de sus resultados. Mientras que fuerza bruta, al examinar los candidatos en orden creciente de cardinalidad, encuentra un conjunto dominante mínimo cuando existe una solución que satisface la restricción $|S|\leq k$, las implementaciones de backtracking, memorización y tabulación retornan una solución admisible sin garantizar necesariamente su cardinalidad mínima. Por tanto, aunque las cuatro estrategias resuelven el problema de decisión, sus resultados no ofrecen exactamente la misma garantía de optimalidad.
+
+En cuanto a la correctitud, las 60 pruebas particulares realizadas fueron superadas. Esto, junto con la validación de las soluciones positivas obtenidas durante los experimentos, proporciona evidencia favorable sobre el funcionamiento de las implementaciones. No obstante, estas pruebas no sustituyen una demostración formal de correctitud ni garantizan por sí solas que todas las respuestas negativas sean correctas.
+
+Respecto al proceso de desarrollo, la inteligencia artificial se utilizó como compañera de apoyo durante la deducción, implementación y revisión de las estrategias algorítmicas. Su participación facilitó la comprensión de las ideas teóricas, la traducción de las deducciones a pseudocódigo y código ejecutable, la identificación y corrección de errores, la revisión de las estructuras de datos y el análisis de las complejidades. También contribuyó a organizar la interpretación de los resultados y mejorar su presentación académica. Sin embargo, sus respuestas se trataron como propuestas que debían ser examinadas y contrastadas, no como resultados incuestionables. Las decisiones de implementación, las ejecuciones experimentales y la validación de las soluciones fueron necesarias para verificar el funcionamiento real de los algoritmos. De esta manera, la IA actuó como una herramienta de acompañamiento al desarrollo, sin sustituir el razonamiento algorítmico ni la verificación experimental.
+
+Como trabajo futuro, se propone ampliar el tamaño de los grafos estudiados e incorporar otras familias de instancias que permitan evaluar el comportamiento de las estrategias frente a estructuras diferentes de las generadas mediante $G(n,p)$. También sería conveniente variar de manera independiente el número de vértices, la densidad y la restricción de cardinalidad $k$, así como aleatorizar el orden de ejecución y aumentar las repeticiones sobre una misma instancia. Finalmente, registrar métricas internas como el número de nodos explorados, las podas realizadas, los estados almacenados y las etapas de terminación permitiría explicar con mayor precisión las diferencias de rendimiento observadas.
+
+\begin{thebibliography}{99}
+	
+	\bibitem{garey1979}
+	M. R. Garey y D. S. Johnson,
+	\textit{Computers and Intractability: A Guide to the Theory of NP-Completeness}.
+	W. H. Freeman, San Francisco, 1979.
+	
+	\bibitem{haynes1998}
+	T. W. Haynes, S. T. Hedetniemi y P. J. Slater,
+	\textit{Fundamentals of Domination in Graphs}.
+	Marcel Dekker, Nueva York, 1998.
+	
+	\bibitem{karp1972}
+	R. M. Karp,
+	``Reducibility Among Combinatorial Problems,''
+	en \textit{Complexity of Computer Computations},
+	pp. 85--103, Plenum Press, 1972.
+	doi: 10.1007/978-1-4684-2001-2\_9.
+	
+	\bibitem{gilbert1959}
+	E. N. Gilbert,
+	``Random Graphs,''
+	\textit{The Annals of Mathematical Statistics},
+	vol. 30, no. 4, pp. 1141--1144, 1959.
+	doi: 10.1214/aoms/1177706098.
+	
+	\bibitem{johnson2002}
+	D. S. Johnson,
+	``A Theoretician's Guide to the Experimental Analysis of Algorithms,''
+	en M. H. Goldwasser, D. S. Johnson y C. C. McGeoch (eds.),
+	\textit{Data Structures, Near Neighbor Searches, and Methodology:
+		Fifth and Sixth DIMACS Implementation Challenges},
+	DIMACS Series in Discrete Mathematics and Theoretical Computer Science,
+	vol. 59, pp. 215--250, American Mathematical Society, 2002.
+	
+	\bibitem{mcgeoch2012}
+	C. C. McGeoch,
+	\textit{A Guide to Experimental Algorithmics}.
+	Cambridge University Press, 2012.
+	doi: 10.1017/CBO9780511843747.
+	
+	\bibitem{erdosrenyi1959}
+	P. Erdős y A. Rényi,
+	``On Random Graphs I,''
+	\textit{Publicationes Mathematicae Debrecen},
+	vol. 6, pp. 290--297, 1959.
+	
+\end{thebibliography}
+
 \end{document}
 
